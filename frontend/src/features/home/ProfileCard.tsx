@@ -1,7 +1,8 @@
 import { Avatar } from '../../components/Avatar'
-import { ChevronRight } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { profilePhotoUrl, type AccessLevel, type Profile } from '../../api/profiles'
 import { Badge, type BadgeTone } from '../../components/Badge'
+import { formatDate } from '../../dates'
 import { Link, profilePath } from '../../router'
 
 /** Age in whole years, or months under one year, from a YYYY-MM-DD date. Null if unknown. */
@@ -34,35 +35,44 @@ export const ACCESS_BADGE: Record<AccessLevel, { label: string; tone: BadgeTone 
 }
 
 /**
- * One person on Home. The link is the name, so its accessible name matches what is read aloud
- * (WCAG 2.5.3); an overlay stretches it over the card so the whole card can be clicked.
+ * One person on Home (Step 5). The link is the name, so its accessible name matches what is read
+ * aloud (WCAG 2.5.3); an overlay stretches it over the card so the whole card can be clicked.
+ * Shows who the person is and your access, never health details.
  */
 export function ProfileCard({ profile }: { profile: Profile }) {
   const age = ageText(profile.dateOfBirth)
   const access = ACCESS_BADGE[profile.accessLevel]
 
   return (
-    <div className="group relative flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 transition has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-600 hover:border-brand-200 hover:shadow-sm">
+    <div className="group relative flex h-full items-start gap-3 rounded-card border border-line bg-surface p-3 transition has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-primary hover:border-primary/45 hover:shadow-card">
       <Avatar
         name={profile.fullName}
         photoUrl={profilePhotoUrl(profile)}
-        className="size-12 bg-brand-100 text-base font-semibold text-brand-800"
+        className="size-10 bg-sage-tint text-sm font-semibold text-link"
       />
       <span className="min-w-0 flex-1">
         <Link
           to={profilePath(profile.id)}
-          className="block truncate font-semibold text-slate-900 group-hover:text-brand-800 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
+          className="block font-semibold wrap-anywhere text-strong group-hover:text-link after:absolute after:inset-0 after:rounded-card focus-visible:outline-none"
         >
           {profile.fullName}
         </Link>
-        <span className="mt-0.5 block text-sm text-slate-600">{age ?? 'Age not recorded'}</span>
-        <span className="mt-2 flex flex-wrap gap-1.5">
-          {profile.dependent && <Badge tone="review">Dependent</Badge>}
-          {profile.linkedToAccount && <Badge>Has own account</Badge>}
+        <span className="mt-0.5 block text-sm text-body tabular-nums">
+          {age ?? 'Age not recorded'}
+          {age && profile.dateOfBirth && (
+            <span className="whitespace-nowrap text-muted"> · born {formatDate(profile.dateOfBirth)}</span>
+          )}
+        </span>
+        <span className="mt-3 flex flex-wrap gap-1.5">
           <Badge tone={access.tone}>{access.label}</Badge>
+          {profile.dependent && <Badge>Dependent</Badge>}
+          {profile.linkedToAccount && <Badge>Has own account</Badge>}
         </span>
       </span>
-      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-slate-400 group-hover:text-brand-600" />
+      <ArrowUpRight
+        aria-hidden="true"
+        className="mt-0.5 size-4 shrink-0 text-link transition group-hover:translate-x-0.5"
+      />
     </div>
   )
 }

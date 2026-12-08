@@ -1,10 +1,13 @@
+import { Lock } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { errorMessage } from '../../api/client'
 import { getFamily, type FamilyMember } from '../../api/families'
 import { deleteGrant, listGrants, putGrant, type AccessLevel, type Grant, type Profile } from '../../api/profiles'
 import { buttonClass } from '../../components/Button'
 import { Card } from '../../components/Card'
-import { ErrorNote } from '../../components/Feedback'
+import { Badge } from '../../components/Badge'
+import { initials } from '../shell/initials'
+import { ErrorNote, Loading } from '../../components/Feedback'
 import { compactSelectClass, inputClass } from '../../components/formStyles'
 
 const LEVELS: { value: AccessLevel; label: string }[] = [
@@ -51,25 +54,35 @@ export function AccessPanel({ profile }: { profile: Profile }) {
   }
 
   if (!grants) {
-    return error ? <ErrorNote message={error} /> : <p role="status">Loading…</p>
+    return error ? <ErrorNote message={error} /> : <Loading lines={3} />
   }
 
   const others = members.filter((member) => !grants.some((g) => g.accountId === member.accountId))
 
   return (
     <Card title="Who can see this profile">
-      <p className="text-sm text-slate-600">
-        Being in the family gives no access. Only the people listed here can see these records.
+      <p className="flex items-start gap-2 rounded-control bg-raised px-3 py-2.5 text-sm text-body">
+        <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
+        <span>Being in the family gives no access. Only the people listed here can see these records.</span>
       </p>
       <ErrorNote message={error} />
-      <ul className="mt-3 divide-y divide-slate-200">
+      <ul className="mt-4 divide-y divide-line">
         {grants.map((grant) => (
-          <li key={grant.accountId} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <span>
-              {grant.displayName} <span className="text-sm text-slate-600">({grant.email})</span>
+          <li key={grant.accountId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <span className="flex min-w-0 items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-sage-tint text-xs font-semibold text-link"
+              >
+                {initials(grant.displayName)}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-strong">{grant.displayName}</span>
+                <span className="block truncate text-sm text-muted">{grant.email}</span>
+              </span>
             </span>
             {grant.linkedAccount ? (
-              <span className="text-sm text-slate-600">Owner · manage</span>
+              <Badge tone="brand">Owner · manage</Badge>
             ) : (
               <span className="flex items-center gap-2">
                 <select
@@ -101,7 +114,7 @@ export function AccessPanel({ profile }: { profile: Profile }) {
         ))}
       </ul>
       {others.length > 0 && (
-        <label className="mt-4 block text-sm font-medium">
+        <label className="mt-4 block border-t border-line pt-4 text-sm font-medium text-strong">
           Give view access to
           <select
             className={inputClass}

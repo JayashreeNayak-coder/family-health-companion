@@ -6,12 +6,12 @@ import type { SourceType } from '../api/records'
 export type BadgeTone = 'neutral' | 'brand' | 'success' | 'review' | 'danger' | 'info'
 
 const tones: Record<BadgeTone, string> = {
-  neutral: 'bg-slate-100 text-slate-700',
-  brand: 'bg-brand-50 text-brand-800',
-  success: 'bg-emerald-50 text-emerald-800',
-  review: 'bg-amber-50 text-amber-800',
-  danger: 'bg-red-50 text-red-800',
-  info: 'bg-sky-50 text-sky-800',
+  neutral: 'bg-raised text-body',
+  brand: 'bg-primary-tint text-link',
+  success: 'bg-success-bg text-success',
+  review: 'bg-warning-bg text-warning',
+  danger: 'bg-danger-bg text-danger',
+  info: 'bg-info-bg text-info',
 }
 
 /** A short state or category label. Always text, so it never relies on colour alone. */
@@ -26,7 +26,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}
     >
       {Icon && <Icon aria-hidden="true" className="size-3.5" />}
       {children}
@@ -41,9 +41,12 @@ export function Badge({
 export function SourceBadge({
   sourceType,
   sourceDocumentDeletedAt,
+  quiet = false,
 }: {
   sourceType: SourceType | undefined
   sourceDocumentDeletedAt?: string | null
+  /** Plain text with its icon, no fill, so status labels beside it stand out (Step 6). */
+  quiet?: boolean
 }) {
   if (!sourceType) {
     return null
@@ -51,10 +54,12 @@ export function SourceBadge({
   const documented = sourceType === 'DOCUMENTED'
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
-        documented
-          ? 'bg-source-doc-bg text-source-doc-fg'
-          : 'bg-source-user-bg text-source-user-fg'
+      className={`inline-flex items-center gap-1 text-xs font-medium whitespace-nowrap ${
+        quiet
+          ? documented
+            ? 'text-source-doc-fg'
+            : 'text-muted'
+          : `rounded-md px-2 py-0.5 ${documented ? 'bg-source-doc-bg text-source-doc-fg' : 'bg-source-user-bg text-source-user-fg'}`
       }`}
     >
       {documented ? (
@@ -71,7 +76,7 @@ export function SourceBadge({
 /** Marks content the AI produced. It is never presented as a confirmed record. */
 export function AiBadge({ children = 'AI generated' }: { children?: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-source-ai-bg px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-source-ai-fg">
+    <span className="inline-flex items-center gap-1 rounded-md bg-source-ai-bg px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-source-ai-fg">
       <Sparkles aria-hidden="true" className="size-3.5" />
       {children}
     </span>

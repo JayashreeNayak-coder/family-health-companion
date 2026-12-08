@@ -6,7 +6,7 @@ import { ErrorNote } from '../../components/Feedback'
 import { inputClass } from '../../components/formStyles'
 import { useNavProfiles } from '../shell/NavProfiles'
 
-const labelClass = 'block text-sm font-medium text-slate-800'
+const labelClass = 'block text-sm font-medium text-strong'
 
 const MEALS: { value: MealType | ''; label: string }[] = [
   { value: '', label: 'Not specified' },
@@ -51,7 +51,7 @@ export function SaveToFoodLogForm({ recipe, mode, promptVersion, defaultProfileI
 
   if (editable.length === 0) {
     return (
-      <p className="text-sm text-slate-700">
+      <p className="text-sm text-body">
         You can save to a food log only for people whose records you can edit. Add a person from Home first.
       </p>
     )
@@ -98,8 +98,8 @@ export function SaveToFoodLogForm({ recipe, mode, promptVersion, defaultProfileI
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-slate-700">
-        <span className="font-medium text-slate-900">{recipe.title}</span> is kept as an AI-generated recipe and
+      <p className="text-sm text-body">
+        <span className="font-medium text-strong">{recipe.title}</span> is kept as an AI-generated recipe and
         added to the food log.
       </p>
       <label className={labelClass}>

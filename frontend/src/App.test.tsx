@@ -36,10 +36,35 @@ describe('App', () => {
   it('showsTheSignInFormWhenSignedOut', async () => {
     stubApi({ 'GET /auth/me': signedOut })
 
+    window.history.replaceState(null, '', '/sign-in')
+
     render(<App />)
 
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     expect(screen.getByText(/use synthetic data only/i)).toBeInTheDocument()
+  })
+
+  it('introducesTheProductAtTheRootWhenSignedOut', async () => {
+    stubApi({ 'GET /auth/me': signedOut })
+
+    render(<App />)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Family health, in one place/ }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/sign-in')
+    expect(screen.getAllByRole('link', { name: /Create an account/ })[0]).toHaveAttribute('href', '/register')
+    expect(screen.getByText(/use synthetic data only/i)).toBeInTheDocument()
+  })
+
+  it('stillShowsSignInAtADeepLinkWhenSignedOut', async () => {
+    stubApi({ 'GET /auth/me': signedOut })
+    window.history.replaceState(null, '', '/profiles/p1/labs')
+
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/profiles/p1/labs')
   })
 
   it('showsTheAccountWhenAlreadySignedIn', async () => {
@@ -47,12 +72,15 @@ describe('App', () => {
 
     render(<App />)
 
-    expect(await screen.findByText('Welcome, Sam Synthetic')).toBeInTheDocument()
-    expect(screen.getByText('Signed in as sam@example.test')).toBeInTheDocument()
+    expect(await screen.findByText('Good to see you, Sam Synthetic.')).toBeInTheDocument()
+    // The email is in the account area, not on Home (D-041).
+    expect(screen.getAllByText('sam@example.test').length).toBeGreaterThan(0)
   })
 
   it('showsAnErrorAndRecoversWhenTheServiceIsUnavailable', async () => {
     stubApi({ 'GET /auth/me': [new TypeError('Failed to fetch'), signedOut] })
+
+    window.history.replaceState(null, '', '/sign-in')
 
     render(<App />)
 
@@ -68,6 +96,7 @@ describe('App', () => {
       'GET /auth/me': signedOut,
       'POST /auth/login': { status: 200, body: account },
     })
+    window.history.replaceState(null, '', '/sign-in')
     render(<App />)
     await screen.findByRole('heading', { name: 'Sign in' })
 
@@ -75,7 +104,7 @@ describe('App', () => {
     type('Password', 'synthetic-password-1')
     submit('Sign in')
 
-    expect(await screen.findByText('Welcome, Sam Synthetic')).toBeInTheDocument()
+    expect(await screen.findByText('Good to see you, Sam Synthetic.')).toBeInTheDocument()
     const { body, headers } = requestBody(stub, '/auth/login')
     expect(body).toEqual({ email: 'sam@example.test', password: 'synthetic-password-1' })
     expect(headers).toMatchObject({ 'X-CSRF-TOKEN': 'csrf-1' })
@@ -86,6 +115,7 @@ describe('App', () => {
       'GET /auth/me': signedOut,
       'POST /auth/login': problem(401, 'INVALID_CREDENTIALS', 'Incorrect email or password'),
     })
+    window.history.replaceState(null, '', '/sign-in')
     render(<App />)
     await screen.findByRole('heading', { name: 'Sign in' })
 
@@ -102,6 +132,7 @@ describe('App', () => {
       'GET /auth/me': signedOut,
       'POST /auth/login': problem(429, 'RATE_LIMITED', 'Too many attempts. Try again later.'),
     })
+    window.history.replaceState(null, '', '/sign-in')
     render(<App />)
     await screen.findByRole('heading', { name: 'Sign in' })
 
@@ -118,6 +149,7 @@ describe('App', () => {
       'POST /auth/register': { status: 201, body: account },
       'POST /auth/login': { status: 200, body: account },
     })
+    window.history.replaceState(null, '', '/sign-in')
     render(<App />)
     await screen.findByRole('heading', { name: 'Sign in' })
 
@@ -127,7 +159,12 @@ describe('App', () => {
     type('Password', 'synthetic-password-1')
     submit('Create account')
 
-    expect(await screen.findByText('Welcome, Sam Synthetic')).toBeInTheDocument()
+    // A new account has no family yet, so the introduction comes first (D-040).
+    expect(await screen.findByRole('heading', { name: "One place for your family's health" })).toBeInTheDocument()
+    submit('Skip')
+
+    expect(await screen.findByText('Good to see you, Sam Synthetic.')).toBeInTheDocument()
+    expect(window.localStorage.getItem('fhc-onboarding-seen')).toBe('1')
     expect(requestBody(stub, '/auth/register').body).toEqual({
       email: 'sam@example.test',
       password: 'synthetic-password-1',
@@ -142,6 +179,7 @@ describe('App', () => {
         { field: 'password', message: 'must be 12 to 72 characters' },
       ]),
     })
+    window.history.replaceState(null, '', '/sign-in')
     render(<App />)
     await screen.findByRole('heading', { name: 'Sign in' })
 
@@ -160,6 +198,7 @@ describe('App', () => {
       'GET /auth/me': signedOut,
       'POST /auth/register': problem(409, 'EMAIL_ALREADY_REGISTERED', 'This email is already registered'),
     })
+    window.history.replaceState(null, '', '/sign-in')
     render(<App />)
     await screen.findByRole('heading', { name: 'Sign in' })
 
@@ -178,7 +217,7 @@ describe('App', () => {
       'POST /auth/logout': { status: 204 },
     })
     render(<App />)
-    await screen.findByText('Welcome, Sam Synthetic')
+    await screen.findByText('Good to see you, Sam Synthetic.')
 
     submit('Sign out')
 
@@ -192,11 +231,11 @@ describe('App', () => {
       'POST /auth/logout': problem(500, 'INTERNAL_ERROR', 'Something went wrong'),
     })
     render(<App />)
-    await screen.findByText('Welcome, Sam Synthetic')
+    await screen.findByText('Good to see you, Sam Synthetic.')
 
     submit('Sign out')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be signed out')
-    expect(screen.getByText('Welcome, Sam Synthetic')).toBeInTheDocument()
+    expect(screen.getByText('Good to see you, Sam Synthetic.')).toBeInTheDocument()
   })
 })

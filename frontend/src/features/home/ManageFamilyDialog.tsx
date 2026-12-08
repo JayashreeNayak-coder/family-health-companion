@@ -80,7 +80,7 @@ export function ManageFamilyDialog({ open, summary, memberCount, profileCount, o
     <Dialog open={open} title={`Manage ${current.name}`} onClose={onClose}>
       <div className="space-y-6">
         <form onSubmit={rename} className="space-y-2">
-          <label htmlFor={nameId} className="block text-sm font-semibold text-slate-900">
+          <label htmlFor={nameId} className="block text-sm font-semibold text-strong">
             Family name
           </label>
           <input
@@ -91,14 +91,14 @@ export function ManageFamilyDialog({ open, summary, memberCount, profileCount, o
             maxLength={100}
             onChange={(event) => setName(event.target.value)}
           />
-          <p className="text-sm text-slate-600">No two of your families can have the same name.</p>
+          <p className="text-sm text-body">No two of your families can have the same name.</p>
           <Button type="submit" variant="primary" busy={busy === 'rename'} disabled={!name.trim() || !nameChanged}>
             Save name
           </Button>
         </form>
 
-        <section className="space-y-2 border-t border-slate-200 pt-4">
-          <h3 className="text-sm font-semibold text-slate-900">Family photo</h3>
+        <section className="space-y-2 border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-strong">Family photo</h3>
           <PhotoPicker
             name={current.name}
             photoUrl={familyPhotoUrl(current)}
@@ -107,16 +107,16 @@ export function ManageFamilyDialog({ open, summary, memberCount, profileCount, o
           />
         </section>
 
-        <section className="space-y-2 border-t border-slate-200 pt-4">
-          <h3 className="text-sm font-semibold text-red-800">Delete family</h3>
+        <section className="space-y-2 border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-danger">Delete family</h3>
           {soleMember ? (
             <>
-              <p className="text-sm text-slate-700">
+              <p className="text-sm text-body">
                 This permanently deletes the family and its {profileCount}{' '}
                 {profileCount === 1 ? 'profile' : 'profiles'}, with every record, document, photo, summary, and
                 emergency card in them. Anyone they were shared with loses access. This can't be undone.
               </p>
-              <label htmlFor={confirmId} className="block text-sm font-medium text-slate-900">
+              <label htmlFor={confirmId} className="block text-sm font-medium text-strong">
                 Type the family name, {current.name}, to confirm
               </label>
               <input
@@ -136,7 +136,7 @@ export function ManageFamilyDialog({ open, summary, memberCount, profileCount, o
               </Button>
             </>
           ) : (
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-body">
               A family can be deleted only when you are its only member. It has {memberCount} members, and deleting it
               would destroy their profiles too.
             </p>

@@ -102,7 +102,7 @@ describe('SummariesPanel', () => {
     })
     openSummaries()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete summary: 2026-01-01 to 2026-12-31' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete summary: 1 Jan 2026 to 31 Dec 2026' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }))
 
     await waitFor(() => expect(screen.queryByText('Synthetic HbA1c 5.8 % on 2026-01-10.')).not.toBeInTheDocument())

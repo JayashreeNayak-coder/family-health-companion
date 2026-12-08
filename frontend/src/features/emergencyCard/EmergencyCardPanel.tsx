@@ -23,6 +23,7 @@ import { ErrorNote, Loading } from '../../components/Feedback'
 import { inputClass } from '../../components/formStyles'
 import { useToast } from '../../components/Toast'
 import { QrCode } from './QrCode'
+import { formatInstantDate } from '../../dates'
 
 type SourcedType = 'ALLERGY' | 'CONDITION' | 'MEDICATION' | 'EMERGENCY_CONTACT'
 
@@ -258,12 +259,12 @@ export function EmergencyCardPanel({ profileId }: { profileId: string }) {
         actions={card.enabled ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
       >
         {card.enabled ? (
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-body">
             Anyone with the link or QR code can see the saved lines, without signing in.
-            {card.linkCreatedAt && <> The current link was made on {new Date(card.linkCreatedAt).toLocaleDateString()}.</>}
+            {card.linkCreatedAt && <> The current link was made on {formatInstantDate(card.linkCreatedAt)}.</>}
           </p>
         ) : (
-          <p className="text-sm text-slate-700">The card is off. Nobody can see it.</p>
+          <p className="text-sm text-body">The card is off. Nobody can see it.</p>
         )}
 
         {link && <LinkBox link={link} />}
@@ -290,7 +291,7 @@ export function EmergencyCardPanel({ profileId }: { profileId: string }) {
           )}
         </div>
         {!card.enabled && (dirty || savedCount === 0) && (
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-body">
             {savedCount === 0 ? 'Choose and save at least one line first.' : 'Save your changes first.'}
           </p>
         )}
@@ -301,7 +302,7 @@ export function EmergencyCardPanel({ profileId }: { profileId: string }) {
         title="What the card shows"
         description="Lines are copied from your records when you tick them, and you can shorten or reword them. The card keeps the saved text even if a record changes later."
       >
-        <div className="space-y-6">
+        <div className="divide-y divide-line [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
           <NameField value={name} onChange={setName} />
 
           {SOURCES.map((source) => (
@@ -319,8 +320,8 @@ export function EmergencyCardPanel({ profileId }: { profileId: string }) {
           ))}
 
           <fieldset>
-            <legend className="text-sm font-semibold text-slate-900">Other information</legend>
-            <p className="mt-1 text-sm text-slate-600">For example a blood type or a care instruction you want to share.</p>
+            <legend className="label-caps">Other information</legend>
+            <p className="mt-1 text-sm text-body">For example a blood type or a care instruction you want to share.</p>
             <ul className="mt-2 space-y-2">
               {notes.map((line, index) => (
                 <li key={line.key} className="flex items-start gap-2">
@@ -355,7 +356,7 @@ export function EmergencyCardPanel({ profileId }: { profileId: string }) {
           </fieldset>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
           <Button variant="primary" busy={busy === 'save'} disabled={!dirty || invalid} onClick={() => void save()}>
             Save card
           </Button>
@@ -364,7 +365,7 @@ export function EmergencyCardPanel({ profileId }: { profileId: string }) {
               Discard changes
             </Button>
           )}
-          <span className="text-sm text-slate-600">
+          <span className="text-sm text-body">
             {draft.length} of {MAX_ITEMS} lines
             {draft.length > MAX_ITEMS && ': remove some lines to save'}
             {draft.some((item) => !item.text) && '. Empty lines must be filled in or removed'}
@@ -379,10 +380,10 @@ function NameField({ value, onChange }: { value: string; onChange: (value: strin
   const id = useId()
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-semibold text-slate-900">
+      <label htmlFor={id} className="text-sm font-semibold text-strong">
         Name on the card
       </label>
-      <p className="mt-1 text-sm text-slate-600">For example a first name. Leave it empty to show no name.</p>
+      <p className="mt-1 text-sm text-body">For example a first name. Leave it empty to show no name.</p>
       <input
         id={id}
         className={`${inputClass} max-w-sm`}
@@ -419,18 +420,18 @@ function SourceGroup({
 
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-slate-900">{label}</legend>
-      {records.length === 0 && orphans.length === 0 && <p className="mt-1 text-sm text-slate-600">{empty}</p>}
+      <legend className="label-caps">{label}</legend>
+      {records.length === 0 && orphans.length === 0 && <p className="mt-1 text-sm text-body">{empty}</p>}
       <ul className="mt-2 space-y-3">
         {records.map((record) => {
           const line = lines.find((item) => item.sourceRecordId === record.id)
           const suggestion = suggest(record)
           return (
             <li key={record.id}>
-              <label className="flex items-start gap-2 text-sm text-slate-800">
+              <label className="flex items-start gap-2 text-sm text-strong">
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+                  className="mt-0.5 size-4 shrink-0 accent-primary"
                   checked={Boolean(line)}
                   onChange={() => onToggle(record)}
                 />
@@ -486,8 +487,8 @@ function SourceGroup({
 
 function ChangedNote({ message, action }: { message: string; action?: ReactNode }) {
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-      <ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-control bg-warning-bg px-3 py-2 text-sm text-strong">
+      <ShieldAlert aria-hidden="true" className="size-4 shrink-0 text-warning" />
       <span className="min-w-0 flex-1">{message}</span>
       {action}
     </div>
@@ -508,15 +509,15 @@ function LinkBox({ link }: { link: string }) {
   }
 
   return (
-    <div className="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-4">
-      <p className="text-sm font-semibold text-slate-900">Save this link now. It is shown only once.</p>
-      <p className="mt-1 text-sm text-slate-700">
+    <div className="mt-4 rounded-card bg-primary-tint p-5">
+      <p className="text-sm font-semibold text-strong">Save this link now. It is shown only once.</p>
+      <p className="mt-1 text-sm text-body">
         Keep it somewhere you can reach in an emergency, or print the QR code. If you lose it, make a new link.
       </p>
       <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start">
         <QrCode value={link} label="QR code for the emergency card link" size={176} />
         <div className="min-w-0 flex-1">
-          <label htmlFor={id} className="text-sm font-medium text-slate-900">
+          <label htmlFor={id} className="text-sm font-medium text-strong">
             Emergency card link
           </label>
           <input id={id} readOnly className={inputClass} value={link} onFocus={(event) => event.target.select()} />
@@ -528,7 +529,7 @@ function LinkBox({ link }: { link: string }) {
               href={link}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-100 hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-link hover:bg-surface hover:underline"
             >
               <ExternalLink aria-hidden="true" className="size-4" />
               Open the card

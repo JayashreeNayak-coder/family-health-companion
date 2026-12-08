@@ -16,7 +16,7 @@ import { Button } from '../../components/Button'
 import { ErrorNote } from '../../components/Feedback'
 import { inputClass } from '../../components/formStyles'
 
-const labelClass = 'block text-sm font-medium text-slate-800'
+const labelClass = 'block text-sm font-medium text-strong'
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -25,7 +25,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
         {label}
         {children}
       </label>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   )
 }
@@ -109,7 +109,7 @@ export function JoinFamilyForm({ onJoined }: { onJoined: () => void }) {
   if (preview) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-body">
           You are invited to join <strong>{preview.familyName}</strong> as a{' '}
           {preview.role === 'MANAGER' ? 'manager' : 'member'}.
         </p>
@@ -235,13 +235,13 @@ function InvitationCode({ created }: { created: InvitationCreated }) {
   }
 
   return (
-    <div role="status" className="space-y-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">
-      <p className="text-brand-900">
+    <div role="status" className="space-y-3 rounded-card border border-primary/30 bg-primary-tint p-4 text-sm">
+      <p className="text-strong">
         Send this code to <strong>{created.email}</strong>. It is shown only once and expires in 7
         days. It works only for that email.
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 rounded-lg border border-brand-200 bg-white px-3 py-2 font-mono text-sm break-all text-slate-900">
+        <code className="min-w-0 flex-1 rounded-control border border-primary/30 bg-surface px-3 py-2 font-mono text-sm break-all text-strong">
           {created.token}
         </code>
         <Button icon={copied ? Check : Copy} onClick={copy}>

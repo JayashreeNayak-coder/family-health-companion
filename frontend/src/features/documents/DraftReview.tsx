@@ -99,16 +99,16 @@ export function DraftReview({ profileId, document, onClose }: Props) {
   return (
     <section
       aria-label="AI draft review"
-      className="mt-4 space-y-4 rounded-2xl border border-violet-200 bg-violet-50/50 p-4 sm:p-5"
+      className="mt-4 space-y-4 rounded-dialog border border-source-ai-fg/25 bg-source-ai-bg/50 p-4 sm:p-5"
     >
       {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <AiBadge>AI generated · needs review</AiBadge>
-          <h4 className="font-semibold text-slate-900">Review the extracted details</h4>
+          <h4 className="font-semibold text-strong">Review the extracted details</h4>
         </div>
         {draft && total > 0 && (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-body">
             {total - pending} of {total} reviewed
           </p>
         )}
@@ -117,8 +117,8 @@ export function DraftReview({ profileId, document, onClose }: Props) {
       {!draft && !error && <Loading />}
       {draft && (
         <>
-          <div className="rounded-xl border border-violet-100 bg-white px-4 py-3 text-sm text-slate-700">
-            <p className="font-medium text-slate-900">{draft.disclaimer}</p>
+          <div className="rounded-card border border-source-ai-fg/20 bg-surface px-4 py-3 text-sm text-body">
+            <p className="font-medium text-strong">{draft.disclaimer}</p>
             {draft.limitations.length > 0 && (
               <ul className="mt-2 list-disc space-y-1 pl-5">
                 {draft.limitations.map((limitation) => (
@@ -128,16 +128,16 @@ export function DraftReview({ profileId, document, onClose }: Props) {
             )}
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <div className="self-start rounded-xl border border-slate-200 bg-white p-4 lg:sticky lg:top-4">
-              <p className="mb-2 text-sm font-semibold text-slate-800">Original document</p>
-              <p className="mb-3 text-xs break-all text-slate-500">{document.originalFilename}</p>
+            <div className="self-start rounded-card bg-surface shadow-card p-4 lg:sticky lg:top-4">
+              <p className="mb-2 text-sm font-semibold text-strong">Original document</p>
+              <p className="mb-3 text-xs break-all text-muted">{document.originalFilename}</p>
               <div className="flex flex-wrap gap-2">
                 <DocumentView profileId={profileId} document={document} />
               </div>
             </div>
             <div className="space-y-3">
               {draft.items.length === 0 && (
-                <p className="rounded-xl bg-white p-4 text-sm text-slate-600">
+                <p className="rounded-card bg-surface p-4 text-sm text-body">
                   The AI found nothing to draft from this document.
                 </p>
               )}
@@ -152,7 +152,7 @@ export function DraftReview({ profileId, document, onClose }: Props) {
               ))}
             </div>
           </div>
-          <div className="flex flex-wrap justify-end gap-2 border-t border-violet-100 pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-source-ai-fg/20 pt-4">
             {pending > 0 && (
               <Button onClick={() => void discardRest()}>
                 Discard the {pending} remaining {pending === 1 ? 'item' : 'items'}
@@ -199,13 +199,13 @@ function DraftItemCard({
     const approved = item.status === 'APPROVED'
     const Icon = approved ? CircleCheck : CircleX
     return (
-      <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
-        <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${approved ? 'text-emerald-600' : 'text-slate-400'}`} />
+      <div className="flex items-start gap-3 rounded-card bg-surface shadow-card px-4 py-3 text-sm">
+        <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${approved ? 'text-success' : 'text-muted'}`} />
         <div className="min-w-0">
-          <p className="font-medium break-words text-slate-900">
+          <p className="font-medium break-words text-strong">
             {title}: {String(item.payload[resource.titleField] ?? '')}
           </p>
-          <p className="text-slate-600">
+          <p className="text-body">
             {approved ? 'Approved and saved as a record (from document).' : 'This item was discarded. Nothing from it was saved.'}
           </p>
         </div>
@@ -254,10 +254,10 @@ function DraftItemCard({
     <form
       onSubmit={approve}
       aria-label={`Draft ${resource.singular}`}
-      className="rounded-xl border border-violet-200 bg-white p-4 shadow-xs"
+      className="rounded-card border border-source-ai-fg/25 bg-surface p-4 shadow-card"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold text-slate-900">{title}</p>
+        <p className="font-semibold text-strong">{title}</p>
         <AiBadge>AI draft</AiBadge>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -274,11 +274,11 @@ function DraftItemCard({
           return (
             <label
               key={field.name}
-              className={`block text-sm font-medium text-slate-800 ${field.type === 'textarea' ? 'sm:col-span-2' : ''}`}
+              className={`block text-sm font-medium text-strong ${field.type === 'textarea' ? 'sm:col-span-2' : ''}`}
             >
               {field.label}
               {missing && (
-                <span className="ml-1 font-normal text-slate-500 italic">(not found in the document)</span>
+                <span className="ml-1 font-normal text-muted italic">(not found in the document)</span>
               )}
               {field.type === 'textarea' ? (
                 <textarea rows={2} {...shared} />
@@ -289,7 +289,7 @@ function DraftItemCard({
                   {...shared}
                 />
               )}
-              {fieldError && <span className="mt-1 block font-normal text-red-700">{fieldError.message}</span>}
+              {fieldError && <span className="mt-1 block font-normal text-danger">{fieldError.message}</span>}
             </label>
           )
         })}

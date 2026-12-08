@@ -9,15 +9,15 @@ import {
   updateRecord,
   type RecordItem,
 } from '../../api/records'
-import { SourceBadge } from '../../components/Badge'
+import { Badge, SourceBadge } from '../../components/Badge'
 import { Button } from '../../components/Button'
-import { Card } from '../../components/Card'
 import { Dialog, useConfirm } from '../../components/Dialog'
-import { EmptyState, ErrorNote, Loading, Missing } from '../../components/Feedback'
+import { EmptyState, ErrorNote, Loading } from '../../components/Feedback'
 import { useToast } from '../../components/Toast'
 import { inputClass } from '../../components/formStyles'
 import { Attachments } from '../documents/Attachments'
 import type { FieldConfig, ResourceConfig } from './resources'
+import { formatDate } from '../../dates'
 
 type Props = {
   profileId: string
@@ -47,7 +47,10 @@ export function displayValue(value: unknown, field: FieldConfig): string | null 
   if (value === null || value === undefined || value === '') {
     return null
   }
-  return field.type === 'time' ? String(value).slice(0, 5) : String(value)
+  if (field.type === 'time') {
+    return String(value).slice(0, 5)
+  }
+  return field.type === 'date' ? formatDate(String(value)) : String(value)
 }
 
 export function titleOf(resource: ResourceConfig, item: RecordItem): string {
@@ -60,7 +63,7 @@ function optionLabel(field: FieldConfig, value: string): string {
 }
 
 const iconButton =
-  'grid size-9 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800'
+  'grid size-9 place-items-center rounded-control text-muted transition-colors hover:bg-raised hover:text-strong'
 
 export function RecordSection({ profileId, canEdit, resource, renderItemExtras }: Props) {
   const [items, setItems] = useState<RecordItem[] | null>(null)
@@ -124,97 +127,118 @@ export function RecordSection({ profileId, canEdit, resource, renderItemExtras }
       Add {resource.singular}
     </Button>
   )
+  const headingId = `records-${resource.path}`
+  const detailFields = resource.fields.filter((field) => field.name !== resource.titleField && field.type !== 'select')
+  const statusFields = resource.fields.filter((field) => field.type === 'select')
 
   return (
-    <Card title={resource.title} actions={addButton}>
-      {confirmDialog}
-      <ErrorNote message={error} />
-      {!items && !error && <Loading />}
-      {items && items.length === 0 && (
-        <EmptyState title="None recorded">
-          This doesn't mean there are none, only that nothing has been entered.
-        </EmptyState>
-      )}
-      {items && items.length > 0 && (
-        <ul className="divide-y divide-slate-100">
-          {items.map((item) => {
-            const title = titleOf(resource, item)
-            return (
-              <li key={item.id} className="py-4 first:pt-0 last:pb-0">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <h4 className="font-semibold break-words text-slate-900">{title}</h4>
-                    {resource.hasProvenance && (
-                      <SourceBadge
-                        sourceType={item.sourceType}
-                        sourceDocumentDeletedAt={item.sourceDocumentDeletedAt}
-                      />
+    <section aria-labelledby={headingId} className="rounded-card bg-surface shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3 sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <h2 id={headingId} className="text-lg font-semibold text-strong">
+            {resource.title}
+          </h2>
+          {items && items.length > 0 && (
+            <span className="rounded-md bg-raised px-1.5 text-xs font-medium text-body tabular-nums">{items.length}</span>
+          )}
+        </div>
+        {addButton}
+      </div>
+      <div className="px-5 pb-5 sm:px-6">
+        {confirmDialog}
+        <ErrorNote message={error} />
+        {!items && !error && <Loading />}
+        {items && items.length === 0 && (
+          <EmptyState title="None recorded">
+            This doesn't mean there are none, only that nothing has been entered.
+          </EmptyState>
+        )}
+        {items && items.length > 0 && (
+          <ul className="divide-y divide-line">
+            {items.map((item) => {
+              const title = titleOf(resource, item)
+              const recorded = detailFields.filter((field) => displayValue(item[field.name], field) !== null)
+              const missing = detailFields.filter((field) => displayValue(item[field.name], field) === null)
+              return (
+                <li key={item.id} className="py-4 first:pt-2 last:pb-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1.5">
+                      <h3 className="font-semibold break-words text-strong">{title}</h3>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {statusFields.map((field) => {
+                          const value = displayValue(item[field.name], field)
+                          return value === null ? null : <Badge key={field.name}>{optionLabel(field, value)}</Badge>
+                        })}
+                        {resource.hasProvenance && (
+                          <SourceBadge
+                            quiet
+                            sourceType={item.sourceType}
+                            sourceDocumentDeletedAt={item.sourceDocumentDeletedAt}
+                          />
+                        )}
+                      </div>
+                    </div>
+                    {canEdit && (
+                      <div className="-mt-1 -mr-2 flex shrink-0 gap-0.5">
+                        <button
+                          type="button"
+                          aria-label={`Edit ${title}`}
+                          title="Edit"
+                          onClick={() => setEditing(item)}
+                          className={iconButton}
+                        >
+                          <Pencil aria-hidden="true" className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${title}`}
+                          title="Delete"
+                          onClick={() => void handleDelete(item)}
+                          className={`${iconButton} hover:bg-danger-bg hover:text-danger`}
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                        </button>
+                      </div>
                     )}
                   </div>
-                  {canEdit && (
-                    <div className="-mt-1.5 flex shrink-0 gap-1">
-                      <button
-                        type="button"
-                        aria-label={`Edit ${title}`}
-                        title="Edit"
-                        onClick={() => setEditing(item)}
-                        className={iconButton}
-                      >
-                        <Pencil aria-hidden="true" className="size-4" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Delete ${title}`}
-                        title="Delete"
-                        onClick={() => void handleDelete(item)}
-                        className={`${iconButton} hover:bg-red-50 hover:text-red-700`}
-                      >
-                        <Trash2 aria-hidden="true" className="size-4" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                  {resource.fields
-                    .filter((field) => field.name !== resource.titleField)
-                    .map((field) => {
-                      const value = displayValue(item[field.name], field)
-                      return (
+                  {recorded.length > 0 && (
+                    <dl className="mt-3 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                      {recorded.map((field) => (
                         <div
                           key={field.name}
                           className={field.type === 'textarea' ? 'sm:col-span-2 lg:col-span-3' : undefined}
                         >
-                          <dt className="text-xs font-medium text-slate-500">{field.label}</dt>
-                          <dd className="mt-0.5 break-words whitespace-pre-line text-slate-800">
-                            {value === null ? (
-                              <Missing />
-                            ) : field.type === 'select' ? (
-                              optionLabel(field, value)
-                            ) : (
-                              value
-                            )}
+                          <dt className="text-xs text-muted">{field.label}</dt>
+                          <dd className="mt-0.5 break-words whitespace-pre-line text-strong tabular-nums">
+                            {displayValue(item[field.name], field)}
                           </dd>
                         </div>
-                      )
-                    })}
-                </dl>
-                {recordType && (
-                  <Attachments
-                    profileId={profileId}
-                    recordType={recordType}
-                    recordId={item.id}
-                    recordTitle={title}
-                    attachments={attachments.filter((attachment) => attachment.recordId === item.id)}
-                    canEdit={canEdit}
-                    onChanged={() => setRevision((current) => current + 1)}
-                  />
-                )}
-                {renderItemExtras?.(item)}
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                      ))}
+                    </dl>
+                  )}
+                  {missing.length > 0 && (
+                    <p className="mt-2 text-xs text-muted">
+                      Not recorded: {missing.map((field) => field.label).join(' · ')}
+                    </p>
+                  )}
+                  {recordType && (
+                    <Attachments
+                      profileId={profileId}
+                      recordType={recordType}
+                      recordId={item.id}
+                      recordTitle={title}
+                      attachments={attachments.filter((attachment) => attachment.recordId === item.id)}
+                      canEdit={canEdit}
+                      onChanged={() => setRevision((current) => current + 1)}
+                    />
+                  )}
+                  {renderItemExtras?.(item)}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
       <Dialog
         open={canEdit && editing !== null}
         title={
@@ -238,7 +262,7 @@ export function RecordSection({ profileId, canEdit, resource, renderItemExtras }
           />
         )}
       </Dialog>
-    </Card>
+    </section>
   )
 }
 
@@ -320,7 +344,7 @@ function RecordForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {resource.hint && <p className="text-sm text-slate-600">{resource.hint}</p>}
+      {resource.hint && <p className="text-sm text-body">{resource.hint}</p>}
       {resource.fields.map((field) => {
         const shared = {
           className: inputClass,
@@ -332,7 +356,7 @@ function RecordForm({
         }
         const fieldError = fieldErrors.find((candidate) => candidate.field === field.name)
         return (
-          <label key={field.name} className="block text-sm font-medium text-slate-800">
+          <label key={field.name} className="block text-sm font-medium text-strong">
             {field.label}
             {!field.required && field.type !== 'select' && ' (optional)'}
             {field.type === 'textarea' ? (
@@ -357,12 +381,12 @@ function RecordForm({
                 {...shared}
               />
             )}
-            {fieldError && <span className="mt-1 block font-normal text-red-700">{fieldError.message}</span>}
+            {fieldError && <span className="mt-1 block font-normal text-danger">{fieldError.message}</span>}
           </label>
         )
       })}
       {offersSource && documents.length > 0 && (
-        <label className="block text-sm font-medium text-slate-800">
+        <label className="block text-sm font-medium text-strong">
           Source
           <select
             className={inputClass}

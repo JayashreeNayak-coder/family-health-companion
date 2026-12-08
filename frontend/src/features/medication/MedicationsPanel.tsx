@@ -45,8 +45,8 @@ export function MedicationsPanel({ profileId, canEdit }: Props) {
 
   return (
     <div className="space-y-6">
-      <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <p className="flex items-start gap-2 rounded-card bg-raised px-4 py-3 text-sm text-body">
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
         <span>
           This records what you enter. It doesn't recommend medicines or doses. Talk to a qualified
           healthcare professional before changing any medication.
@@ -123,7 +123,7 @@ function DuePanel({
         type="button"
         aria-label="Previous day"
         onClick={() => setDate((current) => shiftDate(current, -1))}
-        className="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
+        className="grid size-9 place-items-center rounded-control text-body hover:bg-raised hover:text-strong"
       >
         <ChevronLeft aria-hidden="true" className="size-4" />
       </button>
@@ -141,7 +141,7 @@ function DuePanel({
         type="button"
         aria-label="Next day"
         onClick={() => setDate((current) => shiftDate(current, 1))}
-        className="grid size-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
+        className="grid size-9 place-items-center rounded-control text-body hover:bg-raised hover:text-strong"
       >
         <ChevronRight aria-hidden="true" className="size-4" />
       </button>
@@ -163,6 +163,14 @@ function DuePanel({
       }
       actions={dateControls}
     >
+      {doses && doses.length > 0 && (
+        <div
+          aria-hidden="true"
+          className="mb-4 h-1.5 overflow-hidden rounded-full bg-raised"
+        >
+          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(done / doses.length) * 100}%` }} />
+        </div>
+      )}
       <ErrorNote message={error} />
       {!doses && !error && <Loading lines={2} />}
       {doses && doses.length === 0 && (
@@ -171,18 +179,18 @@ function DuePanel({
         </EmptyState>
       )}
       {doses && doses.length > 0 && (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
           {doses.map((dose) => (
             <li
               key={`${dose.scheduleId}-${dose.scheduledFor}`}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0"
             >
-              <span className="w-14 shrink-0 rounded-lg bg-slate-100 py-1 text-center text-sm font-semibold text-slate-800 tabular-nums">
+              <span className="w-16 shrink-0 rounded-control bg-primary-tint py-1.5 text-center text-sm font-semibold text-link tabular-nums">
                 {dose.timeOfDay}
               </span>
               <span className="min-w-40 flex-1">
-                <span className="block font-medium text-slate-900">{dose.medicationName}</span>
-                <span className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                <span className="block font-medium text-strong">{dose.medicationName}</span>
+                <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
                   {dose.dosageAsRecorded && <span>{dose.dosageAsRecorded}</span>}
                   <span>{dose.timeZone}</span>
                   {!dose.reminderEnabled && (
@@ -302,30 +310,30 @@ function ScheduleEditor({
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-sm">
-      <p className="flex items-center gap-1.5 font-medium text-slate-800">
-        <Clock aria-hidden="true" className="size-4 text-slate-500" />
+    <div className="mt-4 rounded-card bg-raised p-4 text-sm">
+      <p className="flex items-center gap-1.5 font-medium text-strong">
+        <Clock aria-hidden="true" className="size-4 text-muted" />
         Schedule
       </p>
       <ErrorNote message={error} />
-      {schedules && schedules.length === 0 && <p className="mt-1 text-slate-500">No schedule set.</p>}
+      {schedules && schedules.length === 0 && <p className="mt-1 text-muted">No schedule set.</p>}
       {schedules && schedules.length > 0 && (
         <ul className="mt-2 space-y-1.5">
           {schedules.map((schedule) => (
             <li
               key={schedule.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-surface px-3 py-2 shadow-card"
             >
-              <span className="font-semibold text-slate-900 tabular-nums">{schedule.timeOfDay}</span>
-              <span className="min-w-0 flex-1 text-slate-600">
+              <span className="font-semibold text-strong tabular-nums">{schedule.timeOfDay}</span>
+              <span className="min-w-0 flex-1 text-body">
                 {describeDays(schedule.daysOfWeek)} · {schedule.timeZone}
               </span>
               {canEdit ? (
                 <>
-                  <label className="inline-flex items-center gap-1.5 text-slate-700">
+                  <label className="inline-flex items-center gap-1.5 text-body">
                     <input
                       type="checkbox"
-                      className="size-4 accent-brand-700"
+                      className="size-4 accent-primary"
                       checked={schedule.reminderEnabled}
                       onChange={() =>
                         void save(
@@ -344,13 +352,13 @@ function ScheduleEditor({
                     aria-label={`Remove schedule at ${schedule.timeOfDay}`}
                     title="Remove"
                     onClick={() => void save(schedules.filter((item) => item.id !== schedule.id))}
-                    className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700"
+                    className="grid size-8 place-items-center rounded-control text-muted hover:bg-danger-bg hover:text-danger"
                   >
                     <Trash2 aria-hidden="true" className="size-4" />
                   </button>
                 </>
               ) : (
-                !schedule.reminderEnabled && <span className="text-xs text-slate-500">reminder off</span>
+                !schedule.reminderEnabled && <span className="text-xs text-muted">reminder off</span>
               )}
             </li>
           ))}
@@ -358,7 +366,7 @@ function ScheduleEditor({
       )}
       {canEdit && schedules && (
         <form onSubmit={handleAdd} className="mt-3 flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-2 font-medium text-slate-700">
+          <label className="inline-flex items-center gap-2 font-medium text-body">
             Time
             <input
               type="time"
@@ -380,7 +388,7 @@ function ScheduleEditor({
             ))}
           </fieldset>
           <Button type="submit">Add time</Button>
-          <span className="w-full text-xs text-slate-500">No days selected means every day.</span>
+          <span className="w-full text-xs text-muted">No days selected means every day.</span>
         </form>
       )}
     </div>

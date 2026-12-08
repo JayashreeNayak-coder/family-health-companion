@@ -6,13 +6,13 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-700 text-white shadow-xs hover:bg-brand-800',
-  secondary: 'border border-slate-300 bg-white text-slate-800 shadow-xs hover:bg-slate-50',
-  ghost: 'text-slate-700 hover:bg-slate-100',
-  danger: 'border border-red-200 bg-white text-red-700 shadow-xs hover:bg-red-50',
+  primary: 'bg-primary text-on-primary hover:bg-primary-hover',
+  secondary: 'border border-control bg-surface text-strong hover:bg-raised',
+  ghost: 'text-body hover:bg-raised hover:text-strong',
+  danger: 'border border-danger/45 bg-surface text-danger hover:bg-danger-bg',
 }
 
 const sizes: Record<ButtonSize, string> = {

@@ -17,11 +17,11 @@ type Props = {
 function FactList({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
+      <h4 className="text-sm font-semibold text-strong">{title}</h4>
       {items.length === 0 ? (
-        <p className="mt-1 text-sm text-slate-500 italic">None recorded</p>
+        <p className="mt-1 text-sm text-muted italic">None recorded</p>
       ) : (
-        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-slate-700">
+        <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-body">
           {items.map((item, index) => (
             <li key={index}>{item}</li>
           ))}
@@ -84,8 +84,8 @@ export function PersonFacts({
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-      <p className="text-sm text-slate-700">
+    <div className="space-y-4 rounded-control border border-line bg-raised p-4">
+      <p className="text-sm text-body">
         These are taken from {name}&rsquo;s records. Check them, and correct the records first if something is wrong.
       </p>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -94,20 +94,20 @@ export function PersonFacts({
         <FactList title="Food preferences" items={byKind('PREFERENCE')} />
       </div>
       <fieldset>
-        <legend className="text-sm font-semibold text-slate-900">Health conditions</legend>
-        <p className="mt-1 text-xs text-slate-500">
+        <legend className="text-sm font-semibold text-strong">Health conditions</legend>
+        <p className="mt-1 text-xs text-muted">
           None are sent unless you tick them. Tick one only if it matters for this meal.
         </p>
         {loaded.conditions.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500 italic">None recorded</p>
+          <p className="mt-2 text-sm text-muted italic">None recorded</p>
         ) : (
           <ul className="mt-2 space-y-1">
             {loaded.conditions.map((condition) => (
               <li key={condition.id}>
-                <label className="flex items-center gap-2 text-sm text-slate-800">
+                <label className="flex items-center gap-2 text-sm text-strong">
                   <input
                     type="checkbox"
-                    className="size-4 accent-brand-600"
+                    className="size-4 accent-primary"
                     checked={conditionIds.includes(condition.id)}
                     onChange={() => toggle(condition.id)}
                   />
@@ -118,10 +118,10 @@ export function PersonFacts({
           </ul>
         )}
       </fieldset>
-      <label className="flex items-start gap-2 rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-900">
+      <label className="flex items-start gap-2 rounded-control bg-source-ai-bg px-3 py-2 text-sm text-source-ai-fg">
         <input
           type="checkbox"
-          className="mt-0.5 size-4 shrink-0 accent-brand-600"
+          className="mt-0.5 size-4 shrink-0 accent-primary"
           checked={confirmed}
           onChange={(event) => onConfirmedChange(event.target.checked)}
         />

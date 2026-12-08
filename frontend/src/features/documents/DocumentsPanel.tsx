@@ -1,4 +1,4 @@
-import { FileText, FolderOpen, Image, Lock, Sparkles, Trash2, Upload } from 'lucide-react'
+import { FolderOpen, Lock, Sparkles, Trash2, Upload } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { errorMessage } from '../../api/client'
 import {
@@ -18,6 +18,7 @@ import { DocumentView } from './DocumentView'
 import { DraftReview } from './DraftReview'
 import { ExtractionControls } from './ExtractionControls'
 import { UploadForm } from './UploadForm'
+import { formatDate } from '../../dates'
 
 type Props = { profileId: string; canEdit: boolean; canManage: boolean }
 
@@ -113,14 +114,14 @@ export function DocumentsPanel({ profileId, canEdit, canManage }: Props) {
     >
       {confirmDialog}
       <div className="mb-5 grid gap-2 text-sm sm:grid-cols-2">
-        <p className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-slate-700">
-          <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-500" />
+        <p className="flex items-start gap-2 rounded-control bg-raised px-3 py-2.5 text-body">
+          <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
           <span>
             Files are private to the people with access to this profile. Scans and X-rays are
             stored, never interpreted.
           </span>
         </p>
-        <p className="flex items-start gap-2 rounded-lg bg-violet-50 px-3 py-2 text-violet-900">
+        <p className="flex items-start gap-2 rounded-control bg-source-ai-bg px-3 py-2.5 text-source-ai-fg">
           <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>
             &ldquo;Read with AI&rdquo; sends the file to an outside AI service to draft records for
@@ -136,30 +137,23 @@ export function DocumentsPanel({ profileId, canEdit, canManage }: Props) {
         </EmptyState>
       )}
       {documents && documents.length > 0 && (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
           {documents.map((document) => {
-            const isImage = document.contentType.startsWith('image/')
-            const Icon = isImage ? Image : FileText
             return (
               <li key={document.id} className="py-4 first:pt-0 last:pb-0">
                 <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700"
-                  >
-                    <Icon className="size-5" />
-                  </span>
+                  <FileTile contentType={document.contentType} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-semibold break-words text-slate-900">
+                      <h4 className="font-semibold break-words text-strong">
                         {document.description ?? document.originalFilename}
                       </h4>
                       <Badge>{CATEGORY_LABELS[document.category]}</Badge>
                       <AiStatus status={document.extractionStatus} />
                     </div>
-                    <p className="mt-0.5 text-sm break-all text-slate-500">
+                    <p className="mt-1 text-sm break-all text-muted tabular-nums">
                       {document.originalFilename} · {formatSize(document.sizeBytes)} · Dated{' '}
-                      {document.documentOn ?? <Missing />}
+                      {document.documentOn ? formatDate(document.documentOn) : <Missing />}
                     </p>
                   </div>
                   {canManage && (
@@ -168,13 +162,13 @@ export function DocumentsPanel({ profileId, canEdit, canManage }: Props) {
                       aria-label={`Delete ${document.originalFilename}`}
                       title="Delete"
                       onClick={() => void handleDelete(document)}
-                      className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700"
+                      className="grid size-9 shrink-0 place-items-center rounded-control text-muted hover:bg-danger-bg hover:text-danger"
                     >
                       <Trash2 aria-hidden="true" className="size-4" />
                     </button>
                   )}
                 </div>
-                <div className="mt-3 flex flex-wrap items-start gap-2 sm:pl-13">
+                <div className="mt-3 flex flex-wrap items-start gap-2 sm:pl-15">
                   <DocumentView profileId={profileId} document={document} />
                   {canEdit && (
                     <ExtractionControls
@@ -211,5 +205,19 @@ export function DocumentsPanel({ profileId, canEdit, canManage }: Props) {
         />
       </Dialog>
     </Card>
+  )
+}
+
+/** The kind of file at a glance: a page with its type written on it. Decorative; the name says the rest. */
+function FileTile({ contentType }: { contentType: string }) {
+  const label = contentType === 'application/pdf' ? 'PDF' : contentType === 'image/png' ? 'PNG' : contentType.startsWith('image/') ? 'JPG' : 'FILE'
+  return (
+    <span
+      aria-hidden="true"
+      className="relative grid h-14 w-12 shrink-0 place-items-end justify-center rounded-control bg-raised pb-2 text-[0.625rem] font-bold tracking-wider text-body ring-1 ring-line"
+    >
+      <span className="absolute top-0 right-0 size-3.5 rounded-bl-md bg-line" />
+      {label}
+    </span>
   )
 }

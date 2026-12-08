@@ -24,7 +24,7 @@ type Props = {
 
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 
-const labelClass = 'block text-sm font-medium text-slate-800'
+const labelClass = 'block text-sm font-medium text-strong'
 
 /** On a phone, the file picker also offers the camera, so a prescription can be photographed directly. */
 export function UploadForm({
@@ -73,12 +73,12 @@ export function UploadForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition-colors hover:border-brand-600 hover:bg-brand-50/50 has-[:focus-visible]:border-brand-600">
-        <FileUp aria-hidden="true" className="size-7 text-brand-700" />
-        <span className="text-sm font-medium text-slate-800">
+      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed border-control bg-raised px-4 py-6 text-center transition-colors hover:border-primary hover:bg-primary-tint/50 has-[:focus-visible]:border-primary">
+        <FileUp aria-hidden="true" className="size-7 text-link" />
+        <span className="text-sm font-medium text-strong">
           File (PDF, JPEG, or PNG, up to 10 MB)
         </span>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-muted">
           {file ? `${file.name} · ${formatSize(file.size)}` : 'Choose a file, or take a photo on a phone'}
         </span>
         <input

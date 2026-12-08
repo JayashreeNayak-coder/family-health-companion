@@ -1,6 +1,6 @@
-import { HeartPulse } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { fetchCurrentAccount, type Account } from './api/auth'
+import { BrandMark } from './components/BrandMark'
 import { Button } from './components/Button'
 import { Loading } from './components/Feedback'
 import { ToastProvider } from './components/Toast'
@@ -8,6 +8,8 @@ import { AuthPage } from './features/auth/AuthPage'
 import { PublicEmergencyCardPage } from './features/emergencyCard/PublicEmergencyCardPage'
 import { ForgotPasswordPage, ResetPasswordPage } from './features/auth/PasswordResetPages'
 import { HomePage } from './features/home/HomePage'
+import { LandingPage } from './features/landing/LandingPage'
+import { OnboardingGate } from './features/onboarding/Onboarding'
 import { MealsPage } from './features/meals/MealsPage'
 import { ProfilePage } from './features/profiles/ProfilePage'
 import { AppShell } from './features/shell/AppShell'
@@ -30,9 +32,7 @@ function Centered({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-screen place-items-center px-4">
       <div className="w-full max-w-sm text-center">
-        <span className="mx-auto mb-6 grid size-12 place-items-center rounded-xl bg-brand-600 text-white">
-          <HeartPulse aria-hidden="true" className="size-7" />
-        </span>
+        <BrandMark className="mx-auto mb-6 size-12 rounded-xl" iconClassName="size-7" />
         {children}
       </div>
     </div>
@@ -95,7 +95,7 @@ export function App() {
     content = (
       <Centered>
         <div role="alert">
-          <p className="text-slate-700">The service is unavailable. Please try again later.</p>
+          <p className="text-body">The service is unavailable. Please try again later.</p>
           <Button variant="primary" size="md" className="mt-4" onClick={retry}>
             Try again
           </Button>
@@ -113,8 +113,12 @@ export function App() {
       />
     )
   } else if (session.state === 'signedOut') {
+    // "/" introduces the product (Step 4, D-040). Any other address still shows sign-in there,
+    // so a bookmarked page comes back after signing in.
     content =
-      route.name === 'forgotPassword' ? (
+      route.name === 'home' ? (
+        <LandingPage />
+      ) : route.name === 'forgotPassword' ? (
         <ForgotPasswordPage />
       ) : (
         <AuthPage
@@ -129,16 +133,28 @@ export function App() {
   } else {
     const account = session.account
     content = (
-      <NavProfilesProvider key={account.id}>
-        <AppShell account={account} onSignedOut={() => setSession({ state: 'signedOut' })}>
-          {(route.name === 'home' || isAuthRoute(route)) && <HomePage account={account} />}
-          {route.name === 'meals' && <MealsPage />}
-          {route.name === 'profile' && (
-            <ProfilePage key={route.profileId} profileId={route.profileId} section={route.section} />
-          )}
-          {route.name === 'notFound' && <NotFoundPage />}
-        </AppShell>
-      </NavProfilesProvider>
+      // The introduction slides come first for a brand-new account (D-040), then the app.
+      <OnboardingGate key={account.id}>
+        <NavProfilesProvider>
+          <AppShell
+            account={account}
+            onSignedOut={() => {
+              // Signing out from Home ends on the sign-in form, as before the landing page existed.
+              if (route.name === 'home') {
+                navigate('/sign-in', { replace: true })
+              }
+              setSession({ state: 'signedOut' })
+            }}
+          >
+            {(route.name === 'home' || isAuthRoute(route)) && <HomePage account={account} />}
+            {route.name === 'meals' && <MealsPage />}
+            {route.name === 'profile' && (
+              <ProfilePage key={route.profileId} profileId={route.profileId} section={route.section} />
+            )}
+            {route.name === 'notFound' && <NotFoundPage />}
+          </AppShell>
+        </NavProfilesProvider>
+      </OnboardingGate>
     )
   }
 

@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from './Button'
+import { tabStops } from './focusable'
 
 type DialogProps = {
   open: boolean
@@ -47,11 +48,7 @@ export function Dialog({ open, title, onClose, children, footer, size = 'md' }: 
     if (event.key !== 'Tab' || !panel.current) {
       return
     }
-    const focusable = Array.from(
-      panel.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
-      ),
-    )
+    const focusable = tabStops(panel.current)
     if (focusable.length === 0) {
       return
     }
@@ -68,7 +65,7 @@ export function Dialog({ open, title, onClose, children, footer, size = 'md' }: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div aria-hidden="true" className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <div aria-hidden="true" className="absolute inset-0 bg-scrim" onClick={onClose} />
       <div
         ref={panel}
         role="dialog"
@@ -76,10 +73,10 @@ export function Dialog({ open, title, onClose, children, footer, size = 'md' }: 
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className={`relative flex max-h-[92vh] w-full ${widths[size]} flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl`}
+        className={`relative flex max-h-[92vh] w-full ${widths[size]} flex-col rounded-t-dialog bg-surface shadow-pop sm:rounded-dialog`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-          <h2 id={titleId} className="text-lg font-semibold text-slate-900">
+        <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 sm:px-6">
+          <h2 id={titleId} className="title-section">
             {title}
           </h2>
           <button
@@ -87,14 +84,14 @@ export function Dialog({ open, title, onClose, children, footer, size = 'md' }: 
             data-dialog-close
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="-mr-1 rounded-control p-1.5 text-muted hover:bg-raised hover:text-strong"
           >
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-5 py-2 sm:px-6">{children}</div>
         {footer && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-3">
+          <div className="flex flex-wrap justify-end gap-2 px-5 pt-4 pb-5 sm:px-6">
             {footer}
           </div>
         )}
@@ -146,7 +143,7 @@ export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, Re
         </>
       }
     >
-      <div className="text-sm text-slate-700">{pending?.message}</div>
+      <div className="text-sm text-body">{pending?.message}</div>
     </Dialog>
   )
 

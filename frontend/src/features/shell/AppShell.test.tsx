@@ -48,7 +48,7 @@ describe('AppShell', () => {
     stubApi({
       'GET /auth/me': signedIn,
       'GET /profiles/p1': { status: 200, body: profile },
-      'GET /profiles/p1/timeline?size=100': page([]),
+      'GET /profiles/p1/timeline': { status: 200, body: { entries: [], dateUnknown: [] } },
     })
     at('/profiles/p1/medications')
 
@@ -57,9 +57,13 @@ describe('AppShell', () => {
     const tabs = await screen.findByRole('navigation', { name: 'Profile sections' })
     expect(within(tabs).getByRole('link', { name: 'Medications' })).toHaveAttribute('aria-current', 'page')
 
+    fireEvent.click(within(tabs).getByRole('button', { name: 'More' }))
     fireEvent.click(within(tabs).getByRole('link', { name: 'Timeline' }))
 
     expect(window.location.pathname).toBe('/profiles/p1/timeline')
+    const more = within(tabs).getByRole('button', { name: /More, current section Timeline/ })
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(more)
     expect(within(tabs).getByRole('link', { name: 'Timeline' })).toHaveAttribute('aria-current', 'page')
   })
 
@@ -70,6 +74,7 @@ describe('AppShell', () => {
     render(<App />)
 
     const tabs = await screen.findByRole('navigation', { name: 'Profile sections' })
+    fireEvent.click(within(tabs).getByRole('button', { name: 'More' }))
     expect(within(tabs).queryByRole('link', { name: 'Access' })).not.toBeInTheDocument()
     expect(within(tabs).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
   })
@@ -82,7 +87,7 @@ describe('AppShell', () => {
 
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Go to Home' }))
-    expect(await screen.findByText('Welcome, Sam Synthetic')).toBeInTheDocument()
+    expect(await screen.findByText('Good to see you, Sam Synthetic.')).toBeInTheDocument()
   })
 
   it('sendsASignedInVisitorFromSignInToHome', async () => {
@@ -91,7 +96,7 @@ describe('AppShell', () => {
 
     render(<App />)
 
-    expect(await screen.findByText('Welcome, Sam Synthetic')).toBeInTheDocument()
+    expect(await screen.findByText('Good to see you, Sam Synthetic.')).toBeInTheDocument()
     // The redirect runs in an effect just after the first render.
     await waitFor(() => expect(window.location.pathname).toBe('/'))
   })
@@ -120,7 +125,7 @@ describe('AppShell', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: 'Create an account' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('link', { name: 'Sign in' }))
     expect(window.location.pathname).toBe('/sign-in')
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
@@ -130,7 +135,7 @@ describe('AppShell', () => {
     stubApi({ 'GET /auth/me': signedIn, 'POST /auth/logout': { status: 204 } })
 
     render(<App />)
-    await screen.findByText('Welcome, Sam Synthetic')
+    await screen.findByText('Good to see you, Sam Synthetic.')
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
@@ -145,7 +150,7 @@ describe('AppShell', () => {
     })
 
     render(<App />)
-    await screen.findByText('Welcome, Sam Synthetic')
+    await screen.findByText('Good to see you, Sam Synthetic.')
 
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
     const menu = screen.getByRole('dialog', { name: 'Menu' })
@@ -177,7 +182,7 @@ describe('AppShell', () => {
     await screen.findByRole('heading', { level: 1, name: 'Child Synthetic' })
     await waitFor(() => expect(document.title).toBe('Child Synthetic · Lab results · Family Health Companion'))
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Home' }))
-    await screen.findByText('Welcome, Sam Synthetic')
+    await screen.findByText('Good to see you, Sam Synthetic.')
     await waitFor(() => expect(document.title).toBe('Home · Family Health Companion'))
   })
 
@@ -189,24 +194,24 @@ describe('AppShell', () => {
     })
 
     render(<App />)
-    await screen.findByText('Welcome, Sam Synthetic')
+    await screen.findByText('Good to see you, Sam Synthetic.')
     expect(screen.getByRole('main')).not.toHaveFocus()
 
     fireEvent.click(await within(screen.getByRole('navigation', { name: 'Main' })).findByRole('link', { name: 'Child Synthetic' }))
     expect(screen.getByRole('main')).toHaveFocus()
 
     const tabs = await screen.findByRole('navigation', { name: 'Profile sections' })
-    const timeline = within(tabs).getByRole('link', { name: 'Timeline' })
-    timeline.focus()
-    fireEvent.click(timeline)
-    expect(timeline).toHaveFocus()
+    const history = within(tabs).getByRole('link', { name: 'Health history' })
+    history.focus()
+    fireEvent.click(history)
+    expect(history).toHaveFocus()
   })
 
   it('keepsFocusInsideThePhoneMenuAndReturnsItOnClose', async () => {
     stubApi({ 'GET /auth/me': signedIn })
 
     render(<App />)
-    await screen.findByText('Welcome, Sam Synthetic')
+    await screen.findByText('Good to see you, Sam Synthetic.')
     const opener = screen.getByRole('button', { name: 'Open menu' })
     fireEvent.click(opener)
     const menu = screen.getByRole('dialog', { name: 'Menu' })

@@ -59,30 +59,30 @@ export function PublicEmergencyCardPage() {
   }, [token])
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-8">
+    <div className="min-h-screen bg-canvas px-4 py-8 sm:py-12">
       <main className="mx-auto w-full max-w-lg">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-red-700 text-white">
+          <span className="grid size-10 shrink-0 place-items-center rounded-card bg-danger text-on-danger">
             <HeartPulse aria-hidden="true" className="size-6" />
           </span>
-          <h1 className="text-2xl font-bold text-slate-900">Emergency information</h1>
+          <h1 className="title-page">Emergency information</h1>
         </div>
 
-        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="mt-6 rounded-dialog bg-surface p-6 shadow-card sm:p-8">
           {state.status === 'loading' && <Loading lines={4} />}
           {state.status === 'failed' && (
-            <p role="alert" className="text-slate-800">
+            <p role="alert" className="text-strong">
               {state.message}
             </p>
           )}
           {state.status === 'ready' && <CardLines card={state.card} />}
         </div>
 
-        <p className="mt-6 text-sm text-slate-600">
+        <p className="mt-6 text-sm text-body">
           Shared by this person or their family. They entered this information themselves, so it may be incomplete
           or out of date. It is not medical advice: follow the instructions of emergency services.
         </p>
-        <p className="mt-2 text-xs text-slate-500">Family Health Companion prototype. Synthetic data only.</p>
+        <p className="mt-2 text-xs text-muted">Family Health Companion prototype. Synthetic data only.</p>
       </main>
     </div>
   )
@@ -95,23 +95,23 @@ function CardLines({ card }: { card: PublicCard }) {
   })).filter((group) => group.lines.length > 0)
 
   if (groups.length === 0) {
-    return <p className="text-slate-700">This card has no information on it yet.</p>
+    return <p className="text-body">This card has no information on it yet.</p>
   }
 
   return (
-    <div className="space-y-5">
+    <div className="divide-y divide-line [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {groups.map((group) =>
         group.type === 'PERSON' ? (
-          <p key={group.type} className="text-xl font-semibold break-words text-slate-900">
+          <p key={group.type} className="text-2xl font-semibold break-words text-strong">
             <span className="sr-only">Name: </span>
             {group.lines[0]}
           </p>
         ) : (
           <section key={group.type}>
-            <h2 className="text-sm font-semibold tracking-wide text-slate-600 uppercase">{group.label}</h2>
-            <ul className="mt-2 space-y-1.5">
+            <h2 className="label-caps">{group.label}</h2>
+            <ul className="mt-2 space-y-2">
               {group.lines.map((line, index) => (
-                <li key={index} className="break-words text-slate-900">
+                <li key={index} className="text-lg leading-snug break-words text-strong">
                   {line}
                 </li>
               ))}

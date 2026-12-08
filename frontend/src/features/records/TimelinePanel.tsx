@@ -5,10 +5,10 @@ import { errorMessage } from '../../api/client'
 import { getTimeline, type Timeline, type TimelineEntry, type TimelineType } from '../../api/timeline'
 import { SourceBadge } from '../../components/Badge'
 import { Button } from '../../components/Button'
-import { Card } from '../../components/Card'
 import { EmptyState, ErrorNote, Loading } from '../../components/Feedback'
 import { inputClass } from '../../components/formStyles'
 import { TogglePill } from '../../components/TogglePill'
+import { formatDate } from '../../dates'
 
 const TYPES: { value: TimelineType; label: string; singular: string; icon: LucideIcon }[] = [
   { value: 'CONDITION', label: 'Conditions', singular: 'Condition', icon: HeartPulse },
@@ -50,34 +50,36 @@ function Entry({ entry }: { entry: TimelineEntry }) {
   const type = typeOf(entry.type)
   const Icon = type.icon
   return (
-    <li className="relative pb-5 pl-11 last:pb-0">
+    <li className="relative grid grid-cols-[5.5rem_2rem_minmax(0,1fr)] gap-x-3 pb-6 last:pb-0 sm:grid-cols-[7rem_2rem_minmax(0,1fr)]">
+      <span className="pt-1.5 text-right text-xs leading-snug text-muted tabular-nums">
+        {entry.date && (
+          <span>
+            {formatDate(entry.date)}
+            {entry.time ? `, ${entry.time}` : ''}
+          </span>
+        )}
+      </span>
       <span
         aria-hidden="true"
-        className="absolute top-0 left-0 grid size-8 place-items-center rounded-full bg-white text-brand-700 ring-1 ring-slate-200"
+        className="relative z-10 grid size-8 place-items-center rounded-full bg-surface text-link ring-1 ring-line"
       >
         <Icon className="size-4" />
       </span>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1">
-        <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{type.singular}</span>
-        {entry.date && (
-          <span className="text-xs text-slate-500 tabular-nums">
-            {entry.date}
-            {entry.time ? ` ${entry.time}` : ''}
-          </span>
-        )}
+      <div className="min-w-0 pt-1">
+        <span className="label-caps text-[0.6875rem]">{type.singular}</span>
+        <p className="mt-0.5 font-semibold break-words text-strong">{entry.title}</p>
+        {entry.detail && <p className="mt-0.5 text-sm break-words text-body">{entry.detail}</p>}
+        <div className="mt-1">
+          <SourceBadge quiet sourceType={entry.sourceType} sourceDocumentDeletedAt={entry.sourceDocumentDeletedAt} />
+        </div>
       </div>
-      <div className="mt-0.5 flex flex-wrap items-center gap-2">
-        <p className="font-medium break-words text-slate-900">{entry.title}</p>
-        <SourceBadge sourceType={entry.sourceType} sourceDocumentDeletedAt={entry.sourceDocumentDeletedAt} />
-      </div>
-      {entry.detail && <p className="mt-0.5 text-sm break-words text-slate-600">{entry.detail}</p>}
     </li>
   )
 }
 
 function EntryList({ entries }: { entries: TimelineEntry[] }) {
   return (
-    <ol className="relative before:absolute before:top-2 before:bottom-2 before:left-4 before:w-px before:bg-slate-200">
+    <ol className="relative before:absolute before:top-3 before:bottom-3 before:left-[calc(5.5rem+0.75rem+1rem)] before:w-px before:bg-line sm:before:left-[calc(7rem+0.75rem+1rem)]">
       {entries.map((entry) => (
         <Entry key={`${entry.type}-${entry.id}`} entry={entry} />
       ))}
@@ -121,21 +123,22 @@ export function TimelinePanel({ profileId }: { profileId: string }) {
   const filtered = from !== '' || to !== '' || types.length > 0
 
   return (
-    <Card title="Timeline" description="Conditions, visits, symptoms, medications, and lab results, newest first.">
-      <div className="space-y-3 rounded-xl bg-slate-50 p-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-slate-800">
+    <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside aria-label="Timeline filters" className="space-y-4 rounded-card bg-surface p-5 shadow-card lg:sticky lg:top-6">
+        <h2 className="font-semibold text-strong">Filter</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <label className="block text-sm font-medium text-strong">
             From
             <input type="date" className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} />
           </label>
-          <label className="block text-sm font-medium text-slate-800">
+          <label className="block text-sm font-medium text-strong">
             To
             <input type="date" className={inputClass} value={to} onChange={(e) => setTo(e.target.value)} />
           </label>
         </div>
         <fieldset className="flex flex-wrap items-center gap-2">
-          <legend className="mb-2 text-sm font-medium text-slate-800">
-            Show only <span className="font-normal text-slate-500">(none selected shows all)</span>
+          <legend className="mb-2 text-sm font-medium text-strong">
+            Show only <span className="font-normal text-muted">(none selected shows all)</span>
           </legend>
           {TYPES.map((type) => (
             <TogglePill
@@ -145,46 +148,52 @@ export function TimelinePanel({ profileId }: { profileId: string }) {
               onChange={() => toggle(type.value)}
             />
           ))}
-          {filtered && (
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setFrom('')
-                setTo('')
-                setTypes([])
-              }}
-            >
-              Clear filters
-            </Button>
-          )}
         </fieldset>
-      </div>
+        {filtered && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setFrom('')
+              setTo('')
+              setTypes([])
+            }}
+          >
+            Clear filters
+          </Button>
+        )}
+      </aside>
 
-      <div className="mt-5">
-        <ErrorNote message={error} />
-        {!timeline && !error && <Loading />}
-        {timeline && timeline.entries.length === 0 && timeline.dateUnknown.length === 0 && (
-          <EmptyState icon={CalendarDays} title="No records to show.">
-            {filtered ? 'Nothing matches these filters.' : 'Records with a date appear here as they are added.'}
-          </EmptyState>
-        )}
-        {timeline && timeline.entries.length > 0 && (
-          <div className="space-y-6">
-            {byMonth(timeline.entries).map((group) => (
-              <section key={group.month} aria-label={group.month}>
-                <h4 className="mb-3 text-sm font-semibold text-slate-700">{group.month}</h4>
-                <EntryList entries={group.entries} />
-              </section>
-            ))}
-          </div>
-        )}
-        {timeline && timeline.dateUnknown.length > 0 && (
-          <section className="mt-6 border-t border-slate-200 pt-5">
-            <h4 className="mb-3 text-sm font-semibold text-slate-700">Date unknown</h4>
-            <EntryList entries={timeline.dateUnknown} />
-          </section>
-        )}
-      </div>
-    </Card>
+      <section aria-labelledby="timeline-title" className="rounded-card bg-surface px-5 py-5 shadow-card sm:px-6">
+        <h2 id="timeline-title" className="text-lg font-semibold text-strong">
+          Timeline
+        </h2>
+        <p className="mt-1 text-sm text-body">Conditions, visits, symptoms, medications, and lab results, newest first.</p>
+        <div className="mt-6">
+          <ErrorNote message={error} />
+          {!timeline && !error && <Loading />}
+          {timeline && timeline.entries.length === 0 && timeline.dateUnknown.length === 0 && (
+            <EmptyState icon={CalendarDays} title="No records to show.">
+              {filtered ? 'Nothing matches these filters.' : 'Records with a date appear here as they are added.'}
+            </EmptyState>
+          )}
+          {timeline && timeline.entries.length > 0 && (
+            <div className="space-y-8">
+              {byMonth(timeline.entries).map((group) => (
+                <section key={group.month} aria-label={group.month}>
+                  <h3 className="label-caps mb-4 border-b border-line pb-2">{group.month}</h3>
+                  <EntryList entries={group.entries} />
+                </section>
+              ))}
+            </div>
+          )}
+          {timeline && timeline.dateUnknown.length > 0 && (
+            <section aria-label="Date unknown" className="mt-8">
+              <h3 className="label-caps mb-4 border-b border-line pb-2">Date unknown</h3>
+              <EntryList entries={timeline.dateUnknown} />
+            </section>
+          )}
+        </div>
+      </section>
+    </div>
   )
 }

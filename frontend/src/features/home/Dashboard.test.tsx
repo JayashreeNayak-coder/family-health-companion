@@ -199,7 +199,9 @@ describe('Dashboard', () => {
     expect(screen.getByText('View only')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Edit details' })).not.toBeInTheDocument()
 
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Profile sections' })).getByRole('link', { name: 'Details' }))
+    const sections = within(screen.getByRole('navigation', { name: 'Profile sections' }))
+    fireEvent.click(sections.getByRole('button', { name: 'More' }))
+    fireEvent.click(sections.getByRole('link', { name: 'Details' }))
     expect(await screen.findByText(/view-only access/)).toBeInTheDocument()
     expect(screen.getByText('Not recorded')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save details' })).not.toBeInTheDocument()
@@ -219,7 +221,9 @@ describe('Dashboard', () => {
       'GET /auth/me': signedIn,
     })
     await openProfileFromHome('Child Synthetic')
-    fireEvent.click(await screen.findByRole('link', { name: 'Access' }))
+    const sections = within(await screen.findByRole('navigation', { name: 'Profile sections' }))
+    fireEvent.click(sections.getByRole('button', { name: 'More' }))
+    fireEvent.click(sections.getByRole('link', { name: 'Access' }))
     expect(window.location.pathname).toBe('/profiles/p1/access')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Remove' }))
@@ -250,7 +254,7 @@ describe('Dashboard', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete profile' }))
 
     await waitFor(() => expect(window.location.pathname).toBe('/'))
-    await screen.findByText('Welcome, Sam')
+    await screen.findByText('Good to see you, Sam.')
     expect(stub.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(true)
   })
 })

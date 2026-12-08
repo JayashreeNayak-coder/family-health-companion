@@ -49,9 +49,9 @@ function ToastItem({ toast, onDone }: { toast: Toast; onDone: (id: number) => vo
   return (
     <div
       role="status"
-      className="pointer-events-auto flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg"
+      className="pointer-events-auto flex items-center gap-2 rounded-card bg-inverse px-4 py-2.5 text-sm text-on-inverse shadow-pop"
     >
-      <CircleCheck aria-hidden="true" className="size-4 text-emerald-400" />
+      <CircleCheck aria-hidden="true" className="size-4 text-on-inverse-accent" />
       {toast.message}
     </div>
   )

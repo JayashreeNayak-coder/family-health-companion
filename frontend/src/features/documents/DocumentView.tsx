@@ -56,7 +56,7 @@ export function DocumentView({ profileId, document }: Props) {
         <img
           src={url}
           alt={document.description ?? document.originalFilename}
-          className="max-h-96 max-w-full rounded-lg border border-slate-200 bg-white"
+          className="max-h-96 max-w-full rounded-control bg-surface shadow-card"
         />
       )}
       <div className="flex flex-wrap gap-2">

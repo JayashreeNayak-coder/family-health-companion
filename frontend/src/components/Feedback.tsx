@@ -9,9 +9,9 @@ export function ErrorNote({ message }: { message: string | null }) {
   return (
     <p
       role="alert"
-      className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+      className="mt-3 flex items-start gap-2 rounded-control bg-danger-bg px-3 py-2.5 text-sm text-strong"
     >
-      <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
       <span>{message}</span>
     </p>
   )
@@ -19,7 +19,7 @@ export function ErrorNote({ message }: { message: string | null }) {
 
 /** Shows a missing value as missing, never as blank or zero. */
 export function Missing({ children = 'Not recorded' }: { children?: ReactNode }) {
-  return <span className="text-slate-500 italic">{children}</span>
+  return <span className="text-muted italic">{children}</span>
 }
 
 /** Grey placeholder lines while content loads. Screen readers hear "Loading…". */
@@ -31,7 +31,7 @@ export function Loading({ lines = 3 }: { lines?: number }) {
         <div
           key={index}
           aria-hidden="true"
-          className="h-4 animate-pulse rounded bg-slate-200"
+          className="h-3.5 animate-pulse rounded bg-skeleton"
           style={{ width: `${90 - index * 15}%` }}
         />
       ))}
@@ -52,14 +52,14 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center">
+    <div className="flex flex-col items-center rounded-card bg-raised/60 px-4 py-10 text-center">
       {Icon && (
-        <span className="mb-3 grid size-10 place-items-center rounded-full bg-slate-100 text-slate-500">
+        <span className="mb-3 grid size-11 place-items-center rounded-full bg-sage-tint text-link">
           <Icon aria-hidden="true" className="size-5" />
         </span>
       )}
-      <p className="font-medium text-slate-800">{title}</p>
-      {children && <div className="mt-1 max-w-md text-sm text-slate-600">{children}</div>}
+      <p className="font-semibold text-strong">{title}</p>
+      {children && <div className="mt-1 max-w-md text-sm text-body">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )

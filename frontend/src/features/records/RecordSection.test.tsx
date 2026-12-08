@@ -56,7 +56,8 @@ describe('RecordSection', () => {
     renderAllergies()
 
     expect(await screen.findByText('Synthetic pollen')).toBeInTheDocument()
-    expect(screen.getAllByText('Not recorded')).toHaveLength(2)
+    // Missing fields are named on one line rather than shown as blanks (D-042).
+    expect(screen.getByText('Not recorded: Reaction, as recorded · Notes')).toBeInTheDocument()
     expect(screen.getByText('Mild')).toBeInTheDocument()
     expect(screen.getByText('User reported')).toBeInTheDocument()
   })

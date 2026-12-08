@@ -37,7 +37,7 @@ export function ExtractionControls({ profileId, document, onRequested, onReview 
     return (
       <span
         role="status"
-        className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-violet-50 px-3 text-sm font-medium text-violet-800"
+        className="inline-flex min-h-9 items-center gap-2 rounded-control bg-source-ai-bg px-3 text-sm font-medium text-source-ai-fg"
       >
         <Loader2 aria-hidden="true" className="size-4 animate-spin" />
         AI is reading this document…
@@ -93,7 +93,7 @@ function FailureNote({ profileId, documentId }: { profileId: string; documentId:
     return null
   }
   return (
-    <p className="w-full rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+    <p className="w-full rounded-control bg-raised px-3 py-2 text-sm text-body">
       {failureMessage(code)} The document is kept, and you can enter its details by hand.
     </p>
   )

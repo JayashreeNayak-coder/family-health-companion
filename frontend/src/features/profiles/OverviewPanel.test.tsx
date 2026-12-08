@@ -55,7 +55,7 @@ describe('OverviewPanel', () => {
     expect(await within(contacts).findByRole('link', { name: '+91 555 0100' })).toHaveAttribute('href', 'tel:+915550100')
 
     expect(await within(panel('Recent visits')).findByText('No visits recorded.')).toBeInTheDocument()
-    expect(screen.getByText(/isn't medical advice/)).toBeInTheDocument()
+    expect(screen.getByText(/does not provide medical advice/)).toBeInTheDocument()
   })
 
   it('keepsShowingTheOtherPanelsWhenOneListFails', async () => {

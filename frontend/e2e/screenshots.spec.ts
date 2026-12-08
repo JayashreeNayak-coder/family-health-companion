@@ -108,8 +108,22 @@ async function shot(page: Page, name: string, projectName: string) {
   await accessible(page, name)
 }
 
+/** Opens a profile section directly or through More when it is outside the main row. */
+async function openSection(page: Page, name: string) {
+  const nav = page.getByRole('navigation', { name: 'Profile sections' })
+  await nav.waitFor()
+  const link = nav.getByRole('link', { name, exact: true }).filter({ visible: true })
+  if (!(await link.isVisible())) {
+    await nav.getByRole('button', { name: /^More/ }).click()
+  }
+  await link.click()
+}
+
 test('captures every page', async ({ page }, info) => {
+  // Signed out, "/" is the landing page (D-040); sign-in has its own address.
   await page.goto('/')
+  await shot(page, '00-landing', info.project.name)
+  await page.goto('/sign-in')
   await shot(page, '01-sign-in', info.project.name)
   await page.getByRole('button', { name: 'Show password' }).click()
   await page.goto('/forgot-password')
@@ -159,12 +173,12 @@ test('captures every page', async ({ page }, info) => {
     'Access',
   ]
   for (const [index, tab] of tabs.entries()) {
-    await page.getByRole('navigation', { name: 'Profile sections' }).getByRole('link', { name: tab }).click()
+    await openSection(page, tab)
     await shot(page, `${String(index + 3).padStart(2, '0')}-profile-${tab.toLowerCase().replaceAll(' ', '-')}`, info.project.name)
   }
 
   // A profile photo, then Home showing both photos.
-  await page.getByRole('navigation', { name: 'Profile sections' }).getByRole('link', { name: 'Details' }).click()
+  await openSection(page, 'Details')
   await page.getByLabel('Add a photo').setInputFiles({ name: 'ravi.png', mimeType: 'image/png', buffer: AVATAR })
   await expect(page.getByRole('button', { name: 'Remove photo' })).toBeVisible()
   await shot(page, '15a-profile-photo', info.project.name)
@@ -174,7 +188,7 @@ test('captures every page', async ({ page }, info) => {
   await page.getByRole('main').getByRole('link', { name: 'Ravi Demo' }).click()
 
   // The emergency card: choose lines, save, turn on, then open the public page from the link.
-  await page.getByRole('navigation', { name: 'Profile sections' }).getByRole('link', { name: 'Emergency card' }).click()
+  await openSection(page, 'Emergency card')
   await page.getByLabel('Name on the card').fill('Ravi')
   await page.getByLabel('Penicillin (synthetic): Rash').check()
   await page.getByLabel('Cetirizine (synthetic), 5 mg').check()
@@ -191,7 +205,7 @@ test('captures every page', async ({ page }, info) => {
   await page.goBack()
 
   // The lab chart's hover readout.
-  await page.getByRole('navigation', { name: 'Profile sections' }).getByRole('link', { name: 'Lab results' }).click()
+  await openSection(page, 'Lab results')
   const chart = page.getByRole('img', { name: /HbA1c from/ })
   await chart.scrollIntoViewIfNeeded()
   const box = await chart.boundingBox()
@@ -201,9 +215,11 @@ test('captures every page', async ({ page }, info) => {
   await page.screenshot({ path: `e2e/screenshots/${info.project.name}/18-lab-chart-hover.png` })
 
   // A page address survives a refresh.
-  await page.getByRole('navigation', { name: 'Profile sections' }).getByRole('link', { name: 'Health history' }).click()
+  await openSection(page, 'Health history')
   await page.reload()
-  await expect(page.getByRole('link', { name: 'Health history', exact: true })).toHaveAttribute('aria-current', 'page')
+  // On phones the section links are folded away (D-042), so check the address and the section itself.
+  await expect(page).toHaveURL(/\/history$/)
+  await expect(page.getByRole('heading', { name: 'Medical conditions' })).toBeVisible()
   await page.getByRole('button', { name: /^Edit Penicillin/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.screenshot({ path: `e2e/screenshots/${info.project.name}/19-edit-dialog.png` })
@@ -251,7 +267,7 @@ test('captures every page', async ({ page }, info) => {
   })
   await page.goto('/')
   await page.getByRole('main').getByRole('link', { name: 'Ravi Demo' }).click()
-  await page.getByRole('navigation', { name: 'Profile sections' }).getByRole('link', { name: 'Summaries' }).click()
+  await openSection(page, 'Summaries')
   await page.getByLabel(/I understand that Ravi Demo/).check()
   await page.getByRole('button', { name: 'Summarise records' }).click()
   await page.getByText('Records that disagree').waitFor()

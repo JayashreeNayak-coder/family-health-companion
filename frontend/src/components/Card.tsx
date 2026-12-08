@@ -9,15 +9,15 @@ type Props = {
   className?: string
 }
 
-/** A bordered surface for one group of content. Depth comes from the border, not a shadow. */
+/** A surface that sets one group of content apart. Depth comes from the surface and a soft shadow (an edge of light in dark). */
 export function Card({ title, description, actions, children, className = '' }: Props) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white p-5 sm:p-6 ${className}`}>
+    <section className={`rounded-card bg-surface p-5 shadow-card sm:p-6 ${className}`}>
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h3 className="text-base font-semibold text-slate-900">{title}</h3>}
-            {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
+            {title && <h3 className="text-base font-semibold text-strong">{title}</h3>}
+            {description && <p className="mt-1 text-sm text-body">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>

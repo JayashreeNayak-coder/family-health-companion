@@ -10,8 +10,8 @@ import { useDocumentTitle } from '../../components/useDocumentTitle'
 import { Link, navigate } from '../../router'
 import { AuthFrame } from './AuthPage'
 
-const labelClass = 'block text-sm font-medium text-slate-800'
-const linkClass = 'font-medium text-brand-700 underline-offset-2 hover:underline'
+const labelClass = 'block text-sm font-medium text-strong'
+const linkClass = 'font-medium text-link underline-offset-2 hover:underline'
 
 /** Asks for a reset link. The answer is the same whether or not the email has an account. */
 export function ForgotPasswordPage() {
@@ -37,10 +37,10 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthFrame>
-      <h1 className="text-2xl font-semibold text-slate-900">Forgot your password?</h1>
+      <h1 className="title-page">Forgot your password?</h1>
       {sent ? (
-        <div role="status" className="mt-6 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
-          <MailCheck aria-hidden="true" className="mb-2 size-6" />
+        <div role="status" className="mt-6 rounded-card bg-success-bg p-5 text-sm leading-relaxed text-strong">
+          <MailCheck aria-hidden="true" className="mb-3 size-6 text-success" />
           <p>
             If an account uses <strong className="font-semibold break-all">{email.trim()}</strong>, we&rsquo;ve sent it a
             link to choose a new password. The link works once, for 30 minutes.
@@ -49,7 +49,7 @@ export function ForgotPasswordPage() {
         </div>
       ) : (
         <>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-2 text-base text-body">
             Enter your account&rsquo;s email and we&rsquo;ll send you a link to choose a new one. This also works for an
             account made with Google, to add a password.
           </p>
@@ -76,7 +76,7 @@ export function ForgotPasswordPage() {
           </form>
         </>
       )}
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-8 border-t border-line pt-6 text-center text-sm text-body">
         <Link to="/sign-in" className={linkClass}>
           Back to sign in
         </Link>
@@ -131,7 +131,7 @@ export function ResetPasswordPage({ onDone }: { onDone: (message: string) => voi
 
   return (
     <AuthFrame>
-      <h1 className="text-2xl font-semibold text-slate-900">Choose a new password</h1>
+      <h1 className="title-page">Choose a new password</h1>
       {!token ? (
         <>
           <ErrorNote message="This link is missing its code. Open the link from the email again, or ask for a new one." />
@@ -143,7 +143,7 @@ export function ResetPasswordPage({ onDone }: { onDone: (message: string) => voi
         </>
       ) : (
         <>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-2 text-base text-body">
             After this, you&rsquo;ll be signed out on every device and can sign in with the new password.
           </p>
           <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate>
@@ -156,10 +156,13 @@ export function ResetPasswordPage({ onDone }: { onDone: (message: string) => voi
                 autoComplete="new-password"
                 required
                 minLength={12}
+                aria-describedby="new-password-hint"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
-              <p className="mt-1 text-sm text-slate-600">At least 12 characters.</p>
+              <p id="new-password-hint" className="mt-1.5 text-sm text-muted">
+                At least 12 characters.
+              </p>
             </div>
             <div>
               <label htmlFor="repeat-password" className={labelClass}>
@@ -169,10 +172,16 @@ export function ResetPasswordPage({ onDone }: { onDone: (message: string) => voi
                 id="repeat-password"
                 autoComplete="new-password"
                 required
+                aria-invalid={fieldError ? true : undefined}
+                aria-describedby={fieldError ? 'repeat-password-error' : undefined}
                 value={repeat}
                 onChange={(event) => setRepeat(event.target.value)}
               />
-              {fieldError && <p className="mt-1 text-sm text-red-700">{fieldError}</p>}
+              {fieldError && (
+                <p id="repeat-password-error" className="mt-1.5 text-sm text-danger">
+                  {fieldError}
+                </p>
+              )}
             </div>
             <ErrorNote message={error} />
             <Button type="submit" variant="primary" size="md" busy={busy} className="w-full">

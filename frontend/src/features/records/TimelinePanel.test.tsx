@@ -53,7 +53,7 @@ describe('TimelinePanel', () => {
     render(<TimelinePanel profileId="p1" />)
 
     expect(await screen.findByText('Checkup')).toBeInTheDocument()
-    expect(screen.getByText('2026-03-10 08:30')).toBeInTheDocument()
+    expect(screen.getByText('10 Mar 2026, 08:30')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Date unknown' })).toBeInTheDocument()
     expect(screen.getByText('Undated visit')).toBeInTheDocument()
     expect(screen.getAllByText('User reported')).toHaveLength(2)

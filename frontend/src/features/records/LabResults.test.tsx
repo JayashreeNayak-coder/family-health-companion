@@ -61,7 +61,7 @@ describe('Lab results', () => {
 
     render(<LabTrendsPanel profileId="p1" />)
 
-    expect(await screen.findByRole('img', { name: /HbA1c from 2026-01-10 to 2026-03-01/ })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: /HbA1c from 10 Jan 2026 to 1 Mar 2026/ })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '6.1' })).toBeInTheDocument()
     expect(screen.getByText(/1 other result for this test isn’t shown/)).toBeInTheDocument()
     expect(document.body).not.toHaveTextContent(/normal|abnormal|high|low/i)

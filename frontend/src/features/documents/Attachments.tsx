@@ -27,6 +27,10 @@ type Props = {
 }
 
 /** Files attached to one record as evidence, such as the prescription from a visit. */
+/** Small text actions under each record, so attaching stays available without crowding the record. */
+const quietAction =
+  'inline-flex min-h-8 items-center gap-1.5 rounded-control px-2 text-xs font-medium text-muted transition-colors hover:bg-raised hover:text-link'
+
 export function Attachments({
   profileId,
   recordType,
@@ -76,10 +80,10 @@ export function Attachments({
           {attachments.map((attachment) => (
             <li
               key={attachment.id}
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2"
+              className="flex flex-wrap items-center gap-2 rounded-control bg-raised px-3 py-2"
             >
-              <Paperclip aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
-              <span className="min-w-0 flex-1 break-words text-slate-800">
+              <Paperclip aria-hidden="true" className="size-4 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1 break-words text-strong">
                 {attachment.document.description ?? attachment.document.originalFilename}
               </span>
               <DocumentView profileId={profileId} document={attachment.document} />
@@ -89,7 +93,7 @@ export function Attachments({
                   aria-label={`Remove ${attachment.document.originalFilename} from ${recordTitle}`}
                   title="Remove attachment"
                   onClick={() => void detach(attachment)}
-                  className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700"
+                  className="grid size-8 place-items-center rounded-control text-muted hover:bg-danger-bg hover:text-danger"
                 >
                   <X aria-hidden="true" className="size-4" />
                 </button>
@@ -100,25 +104,25 @@ export function Attachments({
       )}
       <ErrorNote message={error} />
       {canEdit && (
-        <div className="flex flex-wrap gap-1">
-          <Button
-            variant="ghost"
-            icon={Upload}
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+          <button
+            type="button"
             aria-label={`Attach a file to ${recordTitle}`}
             onClick={() => setMode('upload')}
-            className="text-brand-700"
+            className={quietAction}
           >
+            <Upload aria-hidden="true" className="size-3.5" />
             Attach a file
-          </Button>
-          <Button
-            variant="ghost"
-            icon={FolderOpen}
+          </button>
+          <button
+            type="button"
             aria-label={`Attach from Documents to ${recordTitle}`}
             onClick={() => setMode('existing')}
-            className="text-brand-700"
+            className={quietAction}
           >
+            <FolderOpen aria-hidden="true" className="size-3.5" />
             Attach from Documents
-          </Button>
+          </button>
         </div>
       )}
       <Dialog
@@ -203,10 +207,10 @@ function ExistingDocumentPicker({
     <form onSubmit={handleSubmit} className="space-y-4 text-sm">
       {!documents && !error && <Loading lines={2} />}
       {documents && documents.length === 0 && (
-        <p className="text-slate-600">No other documents uploaded for this profile.</p>
+        <p className="text-body">No other documents uploaded for this profile.</p>
       )}
       {documents && documents.length > 0 && (
-        <label className="block font-medium text-slate-800">
+        <label className="block font-medium text-strong">
           Document
           <select className={inputClass} value={selected} onChange={(event) => setSelected(event.target.value)}>
             <option value="">Choose a document</option>

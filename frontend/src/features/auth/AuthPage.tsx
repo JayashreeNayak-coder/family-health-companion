@@ -1,13 +1,17 @@
-import { FileCheck2, HeartPulse, ShieldCheck, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleCheck } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { fetchProviders, login, register, type Account } from '../../api/auth'
 import { ApiError, type FieldError } from '../../api/client'
+import { BrandName } from '../../components/BrandMark'
 import { Button, buttonClass } from '../../components/Button'
+import { ThemeToggle } from '../../components/ThemeToggle'
 import { ErrorNote } from '../../components/Feedback'
 import { PasswordInput } from '../../components/PasswordInput'
 import { inputClass } from '../../components/formStyles'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
 import { Link } from '../../router'
+import { ProductPreview } from '../landing/ProductPreview'
+import { resetOnboarding } from '../onboarding/onboardingState'
 
 type Mode = 'login' | 'register'
 
@@ -21,71 +25,46 @@ function messageFor(error: unknown): string {
   return 'Something went wrong. Please try again.'
 }
 
-const POINTS = [
-  { icon: Users, text: "One place for your family's health records, visits, and medicines." },
-  { icon: ShieldCheck, text: 'You decide who in the family can view, edit, or manage each profile.' },
-  { icon: FileCheck2, text: 'AI reads documents into drafts. Nothing is saved until you approve it.' },
-]
-
-function BrandPanel() {
-  return (
-    <div className="relative hidden overflow-hidden bg-sidebar px-10 py-12 text-sidebar-text lg:flex lg:flex-col lg:justify-between xl:px-16">
-      <div className="flex items-center gap-3 text-white">
-        <span className="grid size-10 place-items-center rounded-xl bg-brand-600">
-          <HeartPulse aria-hidden="true" className="size-6" />
-        </span>
-        <span className="text-lg font-semibold">Family Health Companion</span>
-      </div>
-
-      <div className="max-w-md">
-        <p className="text-3xl leading-tight font-semibold text-white xl:text-4xl">
-          Your family's health, organised and in your hands.
-        </p>
-        <ul className="mt-8 space-y-5">
-          {POINTS.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex gap-3">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-brand-200">
-                <Icon aria-hidden="true" className="size-4.5" />
-              </span>
-              <span className="pt-1 text-sm leading-relaxed">{text}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <p className="text-xs text-sidebar-muted">
-        Not a doctor and not for emergencies. It keeps records; it does not give medical advice.
-      </p>
-    </div>
-  )
-}
-
-/** The signed-out frame: the brand panel on wide screens, and the page's own content. */
+/** Shared by sign-in, registration, and password recovery. */
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <BrandPanel />
-
-      <div className="flex flex-col px-4 py-8 sm:px-8">
-        <div className="flex items-center gap-2.5 font-semibold text-brand-900 lg:hidden">
-          <span className="grid size-8 place-items-center rounded-lg bg-brand-600 text-white">
-            <HeartPulse aria-hidden="true" className="size-5" />
-          </span>
-          Family Health Companion
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+          <Link to="/" aria-label="Family Health Companion, home" className="rounded-control">
+            <BrandName className="text-sm leading-tight sm:text-base" />
+          </Link>
+          <Link to="/" className={buttonClass('ghost', 'sm')}>
+            <ArrowLeft aria-hidden="true" className="size-4" /> Home
+          </Link>
         </div>
+      </header>
 
-        <main className="flex flex-1 items-center justify-center py-10">
-          <section className="w-full max-w-sm">{children}</section>
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-8 md:grid-cols-2 lg:py-8">
+        <main className="flex items-start justify-center py-2 md:col-start-2 md:row-start-1 md:items-center md:py-8">
+          <div className="w-full max-w-sm">{children}</div>
         </main>
-
-        <p className="text-center text-xs text-slate-500">
-          Prototype. Use synthetic data only and do not enter real health information.
-        </p>
+        <aside
+          aria-label="About Family Health Companion"
+          className="care-art hidden flex-col items-start justify-between gap-12 rounded-dialog p-9 text-sidebar-text md:col-start-1 md:row-start-1 md:flex lg:p-12"
+        >
+          <div>
+            <p className="max-w-[25rem] font-display text-[clamp(2.5rem,4.5vw,4.15rem)] leading-none font-[560] tracking-[-0.05em] text-sidebar-strong">
+              Look after the people you <em className="text-sidebar-text">love.</em>
+            </p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed">Find the right records when someone in your family needs them.</p>
+          </div>
+          <ProductPreview />
+        </aside>
       </div>
+
+      <footer className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pb-6 text-xs text-muted sm:px-8">
+        <p>Prototype. Use synthetic data only and do not enter real health information.</p>
+        <ThemeToggle />
+      </footer>
     </div>
   )
 }
-
 /** Why Google sign-in came back to this page, from the backend's redirect (D-028). */
 const GOOGLE_PROBLEMS: Record<string, string> = {
   'email-not-verified': "Your Google account's email address isn't verified, so it can't be used here.",
@@ -163,6 +142,8 @@ export function AuthPage({
     try {
       if (isRegister) {
         await register({ email, password, displayName })
+        // A new account in this browser sees the introduction slides once (D-040).
+        resetOnboarding()
       }
       onSignedIn(await login({ email, password }))
     } catch (failure) {
@@ -176,47 +157,50 @@ export function AuthPage({
     }
   }
 
-  function fieldError(field: string) {
-    const message = fieldErrors.find((item) => item.field === field)?.message
-    return message && <p className="mt-1 text-sm text-red-700">{message}</p>
+  function errorFor(field: string) {
+    return fieldErrors.find((item) => item.field === field)?.message
   }
 
-  const labelClass = 'block text-sm font-medium text-slate-800'
+  /** The error under a field, named so the field can point at it with aria-describedby. */
+  function fieldError(field: string) {
+    const message = errorFor(field)
+    return (
+      message && (
+        <p id={`${field}-error`} className="mt-1.5 text-sm text-danger">
+          {message}
+        </p>
+      )
+    )
+  }
+
+  /** aria-invalid and aria-describedby for a field, from its error and any hint. */
+  function described(field: string, hint?: string) {
+    const ids = [hint, errorFor(field) ? `${field}-error` : undefined].filter(Boolean).join(' ')
+    return { 'aria-invalid': errorFor(field) ? true : undefined, 'aria-describedby': ids || undefined }
+  }
+
+  const labelClass = 'block text-sm font-medium text-strong'
 
   return (
     <AuthFrame>
-      <h1 className="text-2xl font-semibold text-slate-900">
-        {isRegister ? 'Create an account' : 'Sign in'}
+      <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight font-[560] tracking-[-0.045em]">
+        {isRegister ? 'Create your account' : 'Sign in'}
       </h1>
-      <p className="mt-1 text-sm text-slate-600">
-        {isRegister
-          ? 'Set up an account, then create a family or join one with a code.'
-          : 'Welcome back. Sign in to see your family’s profiles.'}
+      <p className="mt-2 text-sm text-body">
+        {isRegister ? 'Already have an account? ' : 'New to Family Health Companion? '}
+        <Link to={isRegister ? '/sign-in' : '/register'} className="font-semibold text-link underline-offset-2 hover:underline">
+          {isRegister ? 'Sign in' : 'Create an account'}
+        </Link>
       </p>
-
       {notice && (
-        <p role="status" className="mt-6 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-900">
-          {notice}
+        <p role="status" className="mt-6 flex items-start gap-2 rounded-control bg-success-bg px-3 py-2.5 text-sm text-strong">
+          <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+          <span>{notice}</span>
         </p>
       )}
       <ErrorNote message={googleError} />
 
-      {google && (
-        <>
-          {/* A real page change: the browser goes to Google and comes back signed in. */}
-          <a href="/oauth2/authorization/google" className={`${buttonClass('secondary', 'md')} mt-8 w-full`}>
-            <GoogleMark />
-            Continue with Google
-          </a>
-          <div className="mt-6 flex items-center gap-3 text-xs font-medium text-slate-500 uppercase">
-            <span className="h-px flex-1 bg-slate-200" />
-            or use email
-            <span className="h-px flex-1 bg-slate-200" />
-          </div>
-        </>
-      )}
-
-      <form className={google ? 'mt-6 space-y-5' : 'mt-8 space-y-5'} onSubmit={handleSubmit}>
+      <form className="mt-6 space-y-4 [&_input]:min-h-11" onSubmit={handleSubmit}>
         {isRegister && (
           <div>
             <label htmlFor="displayName" className={labelClass}>
@@ -226,8 +210,10 @@ export function AuthPage({
               id="displayName"
               className={inputClass}
               autoComplete="name"
+              placeholder="Enter your name"
               required
               maxLength={100}
+              {...described('displayName')}
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
             />
@@ -244,8 +230,10 @@ export function AuthPage({
             className={inputClass}
             type="email"
             autoComplete="email"
+            placeholder="you@example.com"
             required
             maxLength={254}
+            {...described('email')}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
@@ -253,47 +241,51 @@ export function AuthPage({
         </div>
 
         <div>
-          <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="password" className={labelClass}>
-              Password
-            </label>
-            {!isRegister && (
-              <Link
-                to="/forgot-password"
-                className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline"
-              >
-                Forgot password?
-              </Link>
-            )}
-          </div>
+          <label htmlFor="password" className={labelClass}>Password</label>
           <PasswordInput
             id="password"
             autoComplete={isRegister ? 'new-password' : 'current-password'}
             required
+            placeholder={isRegister ? 'Create a password' : 'Enter your password'}
             minLength={isRegister ? 12 : undefined}
+            {...described('password', isRegister ? 'password-hint' : undefined)}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          {isRegister && <p className="mt-1 text-sm text-slate-600">At least 12 characters.</p>}
+          {isRegister && (
+            <p id="password-hint" className="mt-1.5 text-sm text-muted">
+              At least 12 characters.
+            </p>
+          )}
           {fieldError('password')}
+          {!isRegister && (
+            <div className="mt-1 text-right">
+              <Link to="/forgot-password" className="inline-block rounded-control py-1 text-sm font-medium text-link underline-offset-2 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+          )}
         </div>
 
         <ErrorNote message={error} />
 
-        <Button type="submit" variant="primary" size="md" busy={submitting} className="w-full">
+        <Button type="submit" variant="primary" size="md" busy={submitting} className="min-h-11 w-full justify-between!">
           {submitting ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
+          {!submitting && <ArrowRight aria-hidden="true" className="size-4" />}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
-        {isRegister ? 'Already have an account? ' : 'New here? '}
-        <Link
-          to={isRegister ? '/sign-in' : '/register'}
-          className="font-medium text-brand-700 underline-offset-2 hover:underline"
-        >
-          {isRegister ? 'Sign in' : 'Create an account'}
-        </Link>
-      </p>
+      {google && (
+        <>
+          <div className="my-4 flex items-center gap-3 text-sm text-muted">
+            <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+          </div>
+          <a href="/oauth2/authorization/google" className={buttonClass('secondary', 'md') + ' min-h-11 w-full'}>
+            <GoogleMark />
+            Continue with Google
+          </a>
+        </>
+      )}
     </AuthFrame>
   )
 }

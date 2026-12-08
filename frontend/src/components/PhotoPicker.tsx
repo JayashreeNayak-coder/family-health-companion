@@ -58,7 +58,7 @@ export function PhotoPicker({ name, photoUrl, onUpload, onRemove }: Props) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-4">
-        <Avatar name={name} photoUrl={photoUrl} className="size-20 bg-brand-100 text-2xl font-semibold text-brand-800" />
+        <Avatar name={name} photoUrl={photoUrl} className="size-20 bg-primary-tint text-2xl font-semibold text-link" />
         <div className="flex flex-wrap gap-2">
           <input
             ref={input}
@@ -72,7 +72,7 @@ export function PhotoPicker({ name, photoUrl, onUpload, onRemove }: Props) {
           <label
             htmlFor={inputId}
             aria-busy={busy === 'upload' || undefined}
-            className={`${buttonClass('secondary', 'sm')} cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-600`}
+            className={`${buttonClass('secondary', 'sm')} cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary`}
           >
             <ImagePlus aria-hidden="true" className="size-4" />
             {busy === 'upload' ? 'Uploading…' : photoUrl ? 'Change photo' : 'Add a photo'}
@@ -84,7 +84,7 @@ export function PhotoPicker({ name, photoUrl, onUpload, onRemove }: Props) {
           )}
         </div>
       </div>
-      <p className="mt-2 text-sm text-slate-600">JPEG or PNG, up to 5 MB. It is cropped to a square.</p>
+      <p className="mt-2 text-sm text-body">JPEG or PNG, up to 5 MB. It is cropped to a square.</p>
       <ErrorNote message={error} />
     </div>
   )

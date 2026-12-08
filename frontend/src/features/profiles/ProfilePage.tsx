@@ -2,7 +2,7 @@ import { Avatar } from '../../components/Avatar'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage } from '../../api/client'
 import { getProfile, profilePhotoUrl, type Profile } from '../../api/profiles'
-import { ChevronRight, Pencil } from 'lucide-react'
+import { ChevronRight, Pencil, ScanLine } from 'lucide-react'
 import { Badge } from '../../components/Badge'
 import { buttonClass } from '../../components/Button'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
@@ -28,9 +28,11 @@ import {
 } from '../records/resources'
 import { TimelinePanel } from '../records/TimelinePanel'
 import { SummariesPanel } from '../summaries/SummariesPanel'
+import { ProfileSectionsNav } from './ProfileSectionsNav'
 import { AccessPanel } from './AccessPanel'
 import { DetailsPanel } from './DetailsPanel'
 import { OverviewPanel } from './OverviewPanel'
+import { formatDate } from '../../dates'
 
 type Tab = { id: ProfileSection; label: string }
 
@@ -50,7 +52,6 @@ const BASE_TABS: Tab[] = [
 const SECTIONS: Record<string, ResourceConfig[]> = {
   history: [CONDITIONS, ALLERGIES, DIETARY, CONTACTS],
   visits: [VISITS, SYMPTOMS],
-  labs: [LAB_RESULTS],
   food: [FOOD_LOG],
 }
 
@@ -63,7 +64,7 @@ type Props = {
 export function ProfilePage({ profileId, section: tab }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const { reload: reloadNav } = useNavProfiles()
+  const { reload: reloadNav, families } = useNavProfiles()
 
   const load = useCallback(() => {
     return getProfile(profileId).then(setProfile, (failure) => setError(errorMessage(failure)))
@@ -97,18 +98,26 @@ export function ProfilePage({ profileId, section: tab }: Props) {
     navigate('/', { replace: true })
   }
 
+  const familyName = profile ? families.find((family) => family.id === profile.familyId)?.name : undefined
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <nav aria-label="Breadcrumb">
-        <ol className="flex min-w-0 items-center gap-1 text-sm text-slate-600">
+        <ol className="flex min-w-0 items-center gap-1 text-sm text-body">
           <li>
-            <Link to="/" className="rounded hover:text-brand-700 hover:underline">
+            <Link to="/" className="rounded hover:text-link hover:underline">
               Home
             </Link>
           </li>
+          {familyName && (
+            <li className="flex min-w-0 items-center gap-1">
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
+              <span className="truncate">{familyName}</span>
+            </li>
+          )}
           <li className="flex min-w-0 items-center gap-1">
-            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-400" />
-            <span className="truncate font-medium text-slate-800" aria-current="page">
+            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
+            <span className="truncate font-medium text-strong" aria-current="page">
               {profile?.fullName ?? 'Profile'}
             </span>
           </li>
@@ -118,29 +127,8 @@ export function ProfilePage({ profileId, section: tab }: Props) {
       {!profile && !error && <Loading />}
       {profile && (
         <>
-          <ProfileHeader profile={profile} onDetails={shown === 'details'} />
-          <nav aria-label="Profile sections" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <ul className="flex min-w-max border-b border-slate-200">
-              {tabs.map((item) => {
-                const active = shown === item.id
-                return (
-                  <li key={item.id}>
-                    <Link
-                      to={profilePath(profile.id, item.id)}
-                      aria-current={active ? 'page' : undefined}
-                      className={`-mb-px block border-b-2 px-2.5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                        active
-                          ? 'border-brand-600 text-brand-800'
-                          : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
+          <ProfileHeader profile={profile} familyName={familyName} section={shown} />
+          <ProfileSectionsNav profileId={profile.id} tabs={tabs} current={shown} />
           {shown === 'overview' && <OverviewPanel profileId={profile.id} />}
           {shown === 'details' && (
             <DetailsPanel profile={profile} onSaved={handleSaved} onDeleted={handleDeleted} />
@@ -156,7 +144,13 @@ export function ProfilePage({ profileId, section: tab }: Props) {
           {shown === 'medications' && (
             <MedicationsPanel profileId={profile.id} canEdit={profile.accessLevel !== 'VIEW'} />
           )}
-          {shown === 'labs' && <LabTrendsPanel profileId={profile.id} />}
+          {shown === 'labs' && (
+            <>
+              {/* The trend first, then every result (D-043). */}
+              <LabTrendsPanel profileId={profile.id} />
+              <RecordSection profileId={profile.id} canEdit={profile.accessLevel !== 'VIEW'} resource={LAB_RESULTS} />
+            </>
+          )}
           {shown === 'documents' && (
             <DocumentsPanel
               profileId={profile.id}
@@ -176,41 +170,50 @@ export function ProfilePage({ profileId, section: tab }: Props) {
   )
 }
 
-function ProfileHeader({ profile, onDetails }: { profile: Profile; onDetails: boolean }) {
+function ProfileHeader({ profile, familyName, section }: { profile: Profile; familyName?: string; section: ProfileSection }) {
   const age = ageText(profile.dateOfBirth)
   const access = ACCESS_BADGE[profile.accessLevel]
 
   return (
-    <header className="flex flex-wrap items-center gap-4">
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-dialog border border-line bg-care-panel p-4 sm:p-5">
       <Avatar
         name={profile.fullName}
         photoUrl={profilePhotoUrl(profile)}
-        className="size-14 bg-brand-100 text-lg font-semibold text-brand-800 sm:size-16 sm:text-xl"
+        className="size-12 bg-clay-tint text-base font-semibold text-strong sm:size-16 sm:text-xl"
       />
-      <div className="min-w-48 flex-1">
-        <h1 className="text-2xl font-semibold break-words text-slate-900">{profile.fullName}</h1>
-        <p className="mt-0.5 text-sm text-slate-600">
-          {profile.dateOfBirth ? (
-            <>
-              {age && <span className="whitespace-nowrap">{age} · </span>}
-              <span className="whitespace-nowrap">Born {profile.dateOfBirth}</span>
-            </>
-          ) : (
-            'Date of birth not recorded'
-          )}
+      <div className="min-w-0 flex-1">
+        <h1 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-tight font-[560] tracking-[-0.045em] wrap-anywhere">{profile.fullName}</h1>
+        {familyName && <p className="mt-0.5 text-sm wrap-anywhere text-body">{familyName}</p>}
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-body">
+          <span className="tabular-nums">
+            {profile.dateOfBirth ? (
+              <>
+                {age && <span className="whitespace-nowrap">{age} · </span>}
+                <span className="whitespace-nowrap">Born {formatDate(profile.dateOfBirth)}</span>
+              </>
+            ) : (
+              'Date of birth not recorded'
+            )}
+          </span>
+          <span className="flex flex-wrap gap-1.5">
+            <Badge tone={access.tone}>{access.label}</Badge>
+            {profile.dependent && <Badge>Dependent</Badge>}
+            {profile.linkedToAccount && <Badge>Has own account</Badge>}
+          </span>
         </p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {profile.dependent && <Badge tone="review">Dependent</Badge>}
-          {profile.linkedToAccount && <Badge>Has own account</Badge>}
-          <Badge tone={access.tone}>{access.label}</Badge>
-        </div>
       </div>
-      {profile.accessLevel !== 'VIEW' && !onDetails && (
-        <Link to={profilePath(profile.id, 'details')} className={buttonClass('secondary', 'sm')}>
-          <Pencil aria-hidden="true" className="size-4" />
-          Edit details
-        </Link>
-      )}
+      <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
+        {profile.accessLevel === 'MANAGE' && section !== 'emergency-card' && (
+          <Link to={profilePath(profile.id, 'emergency-card')} className={buttonClass('secondary', 'sm')}>
+            <ScanLine aria-hidden="true" className="size-4" /> Emergency card
+          </Link>
+        )}
+        {profile.accessLevel !== 'VIEW' && section !== 'details' && (
+          <Link to={profilePath(profile.id, 'details')} className={buttonClass('ghost', 'sm')}>
+            <Pencil aria-hidden="true" className="size-4" /> Edit details
+          </Link>
+        )}
+      </div>
     </header>
   )
 }

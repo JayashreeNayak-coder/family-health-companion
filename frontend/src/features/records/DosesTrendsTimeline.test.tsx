@@ -146,10 +146,10 @@ describe('Doses, trends, and timeline', () => {
 
     const target = chart.querySelector('rect')!
     fireEvent.pointerMove(target, { clientX: 70 })
-    expect(screen.getByText('2026-01-10', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByText('10 Jan 2026', { selector: 'span' })).toBeInTheDocument()
 
     fireEvent.pointerLeave(target)
-    expect(screen.queryByText('2026-01-10', { selector: 'span' })).not.toBeInTheDocument()
+    expect(screen.queryByText('10 Jan 2026', { selector: 'span' })).not.toBeInTheDocument()
     expect(screen.queryByText(/high|low|normal/i)).not.toBeInTheDocument()
   })
 })

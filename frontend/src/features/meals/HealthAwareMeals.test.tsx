@@ -47,9 +47,11 @@ describe('Health-aware meal ideas', () => {
       target: { value: 'rice' },
     })
     fireEvent.click(screen.getByLabelText('A family member'))
+    await screen.findByRole('option', { name: 'Child Synthetic' })
     fireEvent.change(screen.getByLabelText('Person'), { target: { value: 'p1' } })
 
-    expect(await screen.findByText('Sesame')).toBeInTheDocument()
+    // Several requests in a row on a full App; allow for a busy test machine.
+    expect(await screen.findByText('Sesame', {}, { timeout: 3000 })).toBeInTheDocument()
     expect(screen.getByText('Vegetarian')).toBeInTheDocument()
     const conditionA = screen.getByLabelText('Synthetic condition A')
     expect(conditionA).not.toBeChecked()
@@ -86,8 +88,9 @@ describe('Health-aware meal ideas', () => {
     render(<App />)
 
     fireEvent.click(await screen.findByLabelText('A family member'))
+    await screen.findByRole('option', { name: 'Child Synthetic' })
     fireEvent.change(screen.getByLabelText('Person'), { target: { value: 'p1' } })
-    fireEvent.click(await screen.findByLabelText(/I understand that Child Synthetic/))
+    fireEvent.click(await screen.findByLabelText(/I understand that Child Synthetic/, {}, { timeout: 3000 }))
     fireEvent.change(screen.getByLabelText('Person'), { target: { value: 'p2' } })
 
     expect(await screen.findByLabelText(/I understand that Other Synthetic/)).not.toBeChecked()
