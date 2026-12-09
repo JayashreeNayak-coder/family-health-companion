@@ -80,11 +80,10 @@ export function Dashboard() {
         <ErrorNote message={error} />
         <section
           aria-labelledby="getting-started"
-          className="grid items-center gap-8 rounded-dialog bg-raised p-6 sm:p-8 md:grid-cols-[1.4fr_1fr]"
+          className="grid items-center gap-8 rounded-dialog border border-line bg-care-panel p-6 sm:p-8 md:grid-cols-[1.4fr_1fr]"
         >
           <div>
-            <p className="label-caps">Getting started</p>
-            <h2 id="getting-started" className="title-section mt-2 sm:text-[1.625rem]">
+            <h2 id="getting-started" className="title-section sm:text-[1.625rem]">
               No profiles yet
             </h2>
             <p className="mt-3 max-w-lg text-base leading-relaxed text-body">
@@ -140,10 +139,10 @@ export function Dashboard() {
       )}
 
       <section aria-labelledby="quick-actions-title">
-        <h2 id="quick-actions-title" className="mb-3 text-xl font-semibold tracking-tight">Quick actions</h2>
+        <h2 id="quick-actions-title" className="title-section mb-3">Quick actions</h2>
         <ul aria-label="Quick actions" className="grid gap-3 sm:grid-cols-3">
           <li>
-            <QuickAction icon={UtensilsCrossed} label="Meal ideas" detail="Recipes from what you have" to="/meals" />
+            <QuickAction icon={UtensilsCrossed} label="Meal ideas" detail="Recipes from what you have" to="/meals" warm />
           </li>
           <li>
             <QuickAction icon={HousePlus} label="Create a family" detail="Start another family" onClick={() => setDialog('create')} />
@@ -171,23 +170,25 @@ function QuickAction({
   detail,
   to,
   onClick,
+  warm = false,
 }: {
   icon: LucideIcon
   label: string
   detail: string
   to?: string
   onClick?: () => void
+  warm?: boolean
 }) {
   const className =
-    'group flex w-full items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-left transition hover:border-primary/45 hover:shadow-card'
+    'group flex h-full w-full items-center gap-3 rounded-card border border-line bg-surface px-4 py-3 text-left transition hover:border-primary/45 hover:shadow-card'
   const content: ReactNode = (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-control bg-primary-tint text-link">
+      <span className={'grid size-9 shrink-0 place-items-center rounded-control ' + (warm ? 'bg-clay-tint text-clay' : 'bg-primary-tint text-link')}>
         <Icon aria-hidden="true" className="size-4.5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-strong">{label}</span>
-        <span className="block truncate text-xs text-muted">{detail}</span>
+        <span className="block text-xs text-muted">{detail}</span>
       </span>
       <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-link" />
     </>

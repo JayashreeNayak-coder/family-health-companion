@@ -124,7 +124,7 @@ export function TimelinePanel({ profileId }: { profileId: string }) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside aria-label="Timeline filters" className="space-y-4 rounded-card bg-surface p-5 shadow-card lg:sticky lg:top-6">
+        <aside aria-label="Timeline filters" className="space-y-4 rounded-card border border-line bg-care-panel p-5 lg:sticky lg:top-20">
         <h2 className="font-semibold text-strong">Filter</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <label className="block text-sm font-medium text-strong">
@@ -163,7 +163,7 @@ export function TimelinePanel({ profileId }: { profileId: string }) {
         )}
       </aside>
 
-      <section aria-labelledby="timeline-title" className="rounded-card bg-surface px-5 py-5 shadow-card sm:px-6">
+        <section aria-labelledby="timeline-title" className="rounded-card border border-line bg-surface p-5 shadow-card sm:px-6">
         <h2 id="timeline-title" className="text-lg font-semibold text-strong">
           Timeline
         </h2>

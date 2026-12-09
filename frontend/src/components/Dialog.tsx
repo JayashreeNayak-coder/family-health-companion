@@ -73,9 +73,9 @@ export function Dialog({ open, title, onClose, children, footer, size = 'md' }: 
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className={`relative flex max-h-[92vh] w-full ${widths[size]} flex-col rounded-t-dialog bg-surface shadow-pop sm:rounded-dialog`}
+        className={`relative flex max-h-[92vh] w-full ${widths[size]} flex-col rounded-t-dialog border border-line bg-surface shadow-pop sm:rounded-dialog`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 sm:px-6">
+        <div className="flex items-start justify-between gap-4 rounded-t-dialog border-b border-line bg-care-panel px-5 pt-5 pb-3 sm:px-6">
           <h2 id={titleId} className="title-section">
             {title}
           </h2>
@@ -89,7 +89,7 @@ export function Dialog({ open, title, onClose, children, footer, size = 'md' }: 
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-2 sm:px-6">{children}</div>
+        <div className="overflow-y-auto px-5 py-4 sm:px-6">{children}</div>
         {footer && (
           <div className="flex flex-wrap justify-end gap-2 px-5 pt-4 pb-5 sm:px-6">
             {footer}

@@ -42,15 +42,15 @@ export function AuthFrame({ children }: { children: ReactNode }) {
 
       <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-8 md:grid-cols-2 lg:py-8">
         <main className="flex items-start justify-center py-2 md:col-start-2 md:row-start-1 md:items-center md:py-8">
-          <div className="w-full max-w-sm">{children}</div>
+          <div className="w-full max-w-md rounded-dialog border border-line bg-surface p-4 shadow-card sm:p-7">{children}</div>
         </main>
         <aside
           aria-label="About Family Health Companion"
           className="care-art hidden flex-col items-start justify-between gap-12 rounded-dialog p-9 text-sidebar-text md:col-start-1 md:row-start-1 md:flex lg:p-12"
         >
           <div>
-            <p className="max-w-[25rem] font-display text-[clamp(2.5rem,4.5vw,4.15rem)] leading-none font-[560] tracking-[-0.05em] text-sidebar-strong">
-              Look after the people you <em className="text-sidebar-text">love.</em>
+            <p className="max-w-[25rem] font-display text-[clamp(2.3rem,4.5vw,4rem)] leading-[1.04] font-extrabold tracking-[-0.055em] text-sidebar-strong">
+              Look after the people you <span className="text-sidebar-text">love.</span>
             </p>
             <p className="mt-4 max-w-xs text-sm leading-relaxed">Find the right records when someone in your family needs them.</p>
           </div>
@@ -183,7 +183,7 @@ export function AuthPage({
 
   return (
     <AuthFrame>
-      <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight font-[560] tracking-[-0.045em]">
+      <h1 className="title-page">
         {isRegister ? 'Create your account' : 'Sign in'}
       </h1>
       <p className="mt-2 text-sm text-body">

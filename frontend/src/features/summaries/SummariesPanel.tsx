@@ -327,7 +327,7 @@ export function SummariesPanel({ profileId, name, canEdit }: { profileId: string
           <details
             key={summary.id}
             open={index === 0}
-            className="group rounded-card bg-surface p-5 shadow-card sm:p-6"
+              className="group rounded-card border border-line bg-surface p-5 shadow-card sm:p-6"
           >
             <summary className="flex cursor-pointer flex-wrap items-center gap-3 rounded-control font-semibold text-strong">
               <FileText aria-hidden="true" className="size-4.5 text-muted" />

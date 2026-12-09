@@ -1,7 +1,5 @@
-// Self-hosted fonts (D-039): the site's Content-Security-Policy allows no font host.
+// The font is self-hosted under the site's Content-Security-Policy.
 import '@fontsource-variable/inter'
-import '@fontsource-variable/fraunces/opsz.css'
-import '@fontsource-variable/fraunces/opsz-italic.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

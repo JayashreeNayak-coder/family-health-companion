@@ -322,7 +322,7 @@ function ScheduleEditor({
           {schedules.map((schedule) => (
             <li
               key={schedule.id}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control bg-surface px-3 py-2 shadow-card"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control border border-line bg-surface px-3 py-2 shadow-card"
             >
               <span className="font-semibold text-strong tabular-nums">{schedule.timeOfDay}</span>
               <span className="min-w-0 flex-1 text-body">

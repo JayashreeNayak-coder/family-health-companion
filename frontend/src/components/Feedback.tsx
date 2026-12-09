@@ -52,7 +52,7 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center rounded-card bg-raised/60 px-4 py-10 text-center">
+    <div className="flex flex-col items-center rounded-card border border-line bg-raised px-4 py-9 text-center">
       {Icon && (
         <span className="mb-3 grid size-11 place-items-center rounded-full bg-sage-tint text-link">
           <Icon aria-hidden="true" className="size-5" />

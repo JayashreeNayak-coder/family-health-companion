@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { ArrowUpRight, CalendarDays, FlaskConical, HeartPulse, Info, Phone, Pill, ShieldAlert, Utensils } from 'lucide-react'
+import { ArrowRight, CalendarDays, FlaskConical, HeartPulse, Info, Phone, Pill, ShieldAlert, Utensils } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { errorMessage } from '../../api/client'
 import { listRecords, type RecordItem } from '../../api/records'
@@ -105,24 +105,17 @@ function Block<T extends RecordItem>({
   const headingId = `overview-${title.replaceAll(' ', '-').toLowerCase()}`
 
   return (
-    <section aria-labelledby={headingId} className="h-full min-w-0 rounded-card border border-line bg-surface">
-      <div className="flex items-center gap-2.5 border-b border-line px-3 py-2.5 sm:px-4">
-        <span className={'grid size-8 shrink-0 place-items-center rounded-control text-strong ' +
-          (section === 'labs' ? 'bg-lavender-tint' : section === 'medications' ? 'bg-clay-tint' : 'bg-sage-tint')}>
-          <Icon aria-hidden="true" className="size-4" />
-        </span>
+    <section aria-labelledby={headingId} className="flex h-full min-w-0 flex-col rounded-card border border-line bg-surface p-4 sm:p-5">
+      <div className="flex items-center gap-3">
         <h2 id={headingId} className="min-w-0 flex-1 text-sm font-semibold wrap-anywhere text-strong sm:text-base">
           {title}
         </h2>
-        <Link
-          to={profilePath(profileId, section)}
-          className="grid size-9 shrink-0 place-items-center rounded-control text-link hover:bg-raised"
-        >
-          <span className="sr-only">{linkLabel}</span>
-          <ArrowUpRight aria-hidden="true" className="size-4" />
-        </Link>
+        <span className={'grid size-9 shrink-0 place-items-center rounded-control ' +
+          (section === 'medications' ? 'bg-clay-tint text-clay' : 'bg-sage-tint text-link')}>
+          <Icon aria-hidden="true" className="size-4" />
+        </span>
       </div>
-      <div className="px-3 py-2 sm:px-4">
+      <div className="min-w-0 flex-1 py-1">
         <ErrorNote message={state.error} />
         {!state.items && !state.error && (
           <div className="pt-2">
@@ -139,6 +132,12 @@ function Block<T extends RecordItem>({
             ))}
           </ul>
         )}
+      </div>
+      <div className="mt-2 flex justify-end border-t border-line pt-2">
+        <Link to={profilePath(profileId, section)} className="inline-flex min-h-8 items-center gap-2 rounded-control text-sm font-semibold text-link hover:underline">
+          {linkLabel}
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+        </Link>
       </div>
     </section>
   )

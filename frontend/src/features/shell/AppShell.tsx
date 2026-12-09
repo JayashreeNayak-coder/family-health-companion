@@ -1,10 +1,10 @@
-import { House, LogOut, Menu, UtensilsCrossed, X } from 'lucide-react'
+import { ChevronRight, House, LogOut, Menu, UtensilsCrossed, X } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { logout, type Account } from '../../api/auth'
 import { ApiError } from '../../api/client'
 import { profilePhotoUrl } from '../../api/profiles'
 import { Avatar } from '../../components/Avatar'
-import { BrandName } from '../../components/BrandMark'
+import { BrandMark } from '../../components/BrandMark'
 import { ErrorNote } from '../../components/Feedback'
 import { tabStops } from '../../components/focusable'
 import { ThemeToggle } from '../../components/ThemeToggle'
@@ -18,21 +18,13 @@ type Props = {
   children: ReactNode
 }
 
-function Brand({ className = '' }: { className?: string }) {
-  return (
-    <Link to="/" className="inline-flex rounded-control">
-      <BrandName className={'text-sm leading-tight ' + className} />
-    </Link>
-  )
-}
-
-/** One sidebar link. The current page sits on a raised surface, like a selected tab. */
+/** One sidebar link, with orange reserved for the current page. */
 const navItem =
   'flex min-h-10 items-center gap-3 rounded-control px-2.5 py-2 text-sm font-medium transition-colors'
-const navItemActive = 'bg-sidebar-selection text-on-sidebar-selection'
+const navItemActive = 'bg-accent text-on-accent'
 const navItemIdle = 'text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-strong'
 
-/** The sidebar's contents, shared by the desktop column and the phone drawer (Step 5, D-041). */
+/** The sidebar's contents, shared by the desktop column and the phone drawer. */
 function Navigation({
   account,
   signingOut,
@@ -50,34 +42,42 @@ function Navigation({
   const groups = profiles ? groupProfiles(profiles, families) : []
 
   return (
-    <div className="flex h-full flex-col gap-6 px-3 pt-5 pb-4">
+    <div className="flex h-full flex-col gap-7 px-4 pt-6 pb-4">
       <div className={inDrawer ? 'pr-12 pl-2' : 'px-2'}>
-        <Brand className="text-sidebar-strong!" />
+        <Link to="/" className="inline-flex items-center gap-2.5 rounded-control text-sidebar-strong">
+          <BrandMark className="size-9" onSidebar />
+          <span className="text-sm leading-tight font-bold">
+            Family Health <span className="block text-xs font-medium text-sidebar-text">Companion</span>
+          </span>
+        </Link>
       </div>
 
       <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto">
-        <ul className="space-y-0.5">
-          <li>
-            <Link
-              to="/"
-              aria-current={route.name === 'home' ? 'page' : undefined}
-              className={`${navItem} ${route.name === 'home' ? navItemActive : navItemIdle}`}
-            >
-              <House aria-hidden="true" className="size-4.5" />
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/meals"
-              aria-current={route.name === 'meals' ? 'page' : undefined}
-              className={`${navItem} ${route.name === 'meals' ? navItemActive : navItemIdle}`}
-            >
-              <UtensilsCrossed aria-hidden="true" className="size-4.5" />
-              Meal ideas
-            </Link>
-          </li>
-        </ul>
+        <div>
+          <h2 className="label-caps px-2.5 pb-2 text-sidebar-muted">Workspace</h2>
+          <ul className="space-y-0.5">
+            <li>
+              <Link
+                to="/"
+                aria-current={route.name === 'home' ? 'page' : undefined}
+                className={`${navItem} ${route.name === 'home' ? navItemActive : navItemIdle}`}
+              >
+                <House aria-hidden="true" className="size-4.5" />
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/meals"
+                aria-current={route.name === 'meals' ? 'page' : undefined}
+                className={`${navItem} ${route.name === 'meals' ? navItemActive : navItemIdle}`}
+              >
+                <UtensilsCrossed aria-hidden="true" className="size-4.5" />
+                Meal ideas
+              </Link>
+            </li>
+          </ul>
+        </div>
 
         {profiles && profiles.length === 0 && (
           <div className="px-2.5">
@@ -127,7 +127,7 @@ function Navigation({
           </span>
         </div>
         <div className="flex items-center justify-between gap-2 px-1">
-          <ThemeToggle className="[--focus-color:var(--color-primary)]" />
+          <ThemeToggle />
           <button
             type="button"
             onClick={onSignOut}
@@ -153,6 +153,13 @@ export function AppShell({ account, onSignedOut, children }: Props) {
   const main = useRef<HTMLElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const route = useRoute()
+  const { profiles, families } = useNavProfiles()
+  const currentProfile = route.name === 'profile' ? profiles?.find((profile) => profile.id === route.profileId) : undefined
+  const currentFamily = currentProfile ? families.find((family) => family.id === currentProfile.familyId) : undefined
+  const pageLabel = route.name === 'profile' ? currentProfile?.fullName ?? 'Profile'
+    : route.name === 'meals' ? 'Meal ideas'
+      : route.name === 'notFound' ? 'Page not found'
+        : 'Family home'
   // A profile's tabs are one page: switching tabs keeps focus on the tabs.
   const page = route.name === 'profile' ? `profile:${route.profileId}` : pathname
   const firstPage = useRef(page)
@@ -234,7 +241,7 @@ export function AppShell({ account, onSignedOut, children }: Props) {
   const navigationProps = { account, signingOut, onSignOut: handleSignOut }
 
   return (
-    <div className="flex min-h-screen flex-col lg:pl-56">
+    <div className="flex min-h-screen flex-col lg:pl-60">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2 focus:text-link focus:shadow-pop"
@@ -242,33 +249,39 @@ export function AppShell({ account, onSignedOut, children }: Props) {
         Skip to content
       </a>
 
-      <aside className="on-sidebar fixed inset-y-0 left-0 z-30 hidden w-56 border-r border-sidebar-line bg-sidebar lg:block">
+      <aside className="on-sidebar fixed inset-y-0 left-0 z-30 hidden w-60 bg-sidebar lg:block">
         <Navigation {...navigationProps} />
       </aside>
 
-      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-surface/95 px-3 py-2.5 backdrop-blur sm:px-4 lg:hidden">
-        <button
-          ref={menuButton}
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={menuOpen}
-          className="grid size-10 place-items-center rounded-control text-body hover:bg-raised hover:text-strong"
-        >
-          <Menu aria-hidden="true" className="size-5" />
-        </button>
-        <Brand />
-        <Avatar name={account.displayName} photoUrl={null} className="ml-auto size-8 bg-sage-tint text-xs font-semibold text-link" />
+      <header className="sticky top-0 z-20 border-b border-line bg-surface">
+        <div className="mx-auto flex min-h-15 w-full max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-6 lg:px-10">
+          <button
+            ref={menuButton}
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            className="grid size-10 shrink-0 place-items-center rounded-control text-link hover:bg-raised lg:hidden"
+          >
+            <Menu aria-hidden="true" className="size-5" />
+          </button>
+          <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+            <ol className="flex items-center gap-1.5 text-sm text-muted sm:gap-2">
+              <li className="min-w-0 shrink">
+                <Link to="/" className="block truncate rounded-control hover:text-link hover:underline" title={currentFamily?.name ?? 'Workspace'}>
+                  {currentFamily?.name ?? 'Workspace'}
+                </Link>
+              </li>
+              <li className="flex min-w-0 shrink-[0.7] items-center gap-1.5 sm:gap-2">
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+                <span aria-current="page" className="min-w-0 truncate font-semibold text-strong" title={pageLabel}>{pageLabel}</span>
+              </li>
+            </ol>
+          </nav>
+          <Avatar name={account.displayName} photoUrl={null} className="size-8 bg-clay-tint text-xs font-semibold text-clay" />
+        </div>
       </header>
 
-      {route.name === 'home' && (
-        <div className="hidden border-b border-line bg-surface lg:block">
-          <div className="mx-auto flex min-h-14 w-full max-w-6xl items-center justify-between px-10 text-sm text-muted">
-            <span>Workspace <span aria-hidden="true">/</span> <span className="font-medium text-strong">Home</span></span>
-            <Avatar name={account.displayName} photoUrl={null} className="size-8 bg-sage-tint text-xs font-semibold text-link" />
-          </div>
-        </div>
-      )}
       {menuOpen && (
         <div
           className="fixed inset-0 z-40 lg:hidden"
@@ -278,7 +291,7 @@ export function AppShell({ account, onSignedOut, children }: Props) {
           onKeyDown={trapFocus}
         >
           <div className="absolute inset-0 bg-scrim" onClick={closeMenu} />
-          <div className="absolute inset-y-0 left-0 w-72 on-sidebar max-w-[85vw] animate-fade-in bg-sidebar shadow-pop">
+          <div className="on-sidebar absolute inset-y-0 left-0 w-72 max-w-[85vw] animate-fade-in bg-sidebar shadow-pop">
             <button
               type="button"
               onClick={closeMenu}

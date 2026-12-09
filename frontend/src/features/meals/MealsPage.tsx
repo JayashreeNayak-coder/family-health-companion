@@ -49,7 +49,7 @@ function listProblem(name: string, items: string[]): string | null {
 
 function RecipeCard({ recipe, onSave }: { recipe: SuggestedRecipe; onSave: () => void }) {
   return (
-    <article className="rounded-card bg-surface p-5 shadow-card sm:p-6">
+    <article className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg font-semibold break-words text-strong">{recipe.title}</h3>
@@ -78,7 +78,7 @@ function RecipeCard({ recipe, onSave }: { recipe: SuggestedRecipe; onSave: () =>
         </p>
       )}
       <div className="mt-5 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="rounded-control bg-raised px-4 py-3">
+        <div className="rounded-control bg-care-panel px-4 py-3">
           <h4 className="label-caps">Ingredients</h4>
           <ul className="mt-2 space-y-1.5 text-sm text-strong">
             {recipe.ingredients.map((item, index) => (
@@ -210,7 +210,7 @@ export function MealsPage() {
 
   return (
     <div className="space-y-8">
-      <header>
+      <header className="page-intro">
         <h1 className="title-page sm:text-[2.25rem]">Meal ideas</h1>
         <p className="mt-2 text-base text-body">
           Type what you have, and get recipe ideas you can save to someone&rsquo;s food log.
@@ -242,7 +242,7 @@ export function MealsPage() {
                   key={value}
                   onClick={() => mode !== value && chooseMode(value)}
                   className={`cursor-pointer rounded-control px-3 py-2.5 ring-1 transition-colors ${
-                    mode === value ? 'bg-primary-tint ring-primary' : 'bg-surface ring-control hover:bg-raised'
+                    mode === value ? 'bg-clay-tint ring-accent-line' : 'bg-surface ring-control hover:bg-raised'
                   }`}
                 >
                   <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-strong">
@@ -351,7 +351,7 @@ export function MealsPage() {
             </h2>
             <AiBadge />
           </div>
-          <div className="flex items-start gap-3 rounded-card bg-raised px-4 py-3 text-sm text-body">
+          <div className="flex items-start gap-3 rounded-card border border-line bg-care-panel px-4 py-3 text-sm text-body">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
             <div>
             <p className="font-medium text-strong">{result.disclaimer}</p>
@@ -363,7 +363,7 @@ export function MealsPage() {
             </div>
           </div>
           {result.considered && (
-            <div className="rounded-card bg-surface px-4 py-3 text-sm text-body shadow-card">
+            <div className="rounded-card border border-line bg-surface px-4 py-3 text-sm text-body shadow-card">
               <p className="font-medium text-strong">Records used for these ideas</p>
               <dl className="mt-1 grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
                 {(

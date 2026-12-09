@@ -2,7 +2,7 @@ import { Avatar } from '../../components/Avatar'
 import { useCallback, useEffect, useState } from 'react'
 import { errorMessage } from '../../api/client'
 import { getProfile, profilePhotoUrl, type Profile } from '../../api/profiles'
-import { ChevronRight, Pencil, ScanLine } from 'lucide-react'
+import { Pencil, ScanLine } from 'lucide-react'
 import { Badge } from '../../components/Badge'
 import { buttonClass } from '../../components/Button'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
@@ -102,27 +102,6 @@ export function ProfilePage({ profileId, section: tab }: Props) {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <nav aria-label="Breadcrumb">
-        <ol className="flex min-w-0 items-center gap-1 text-sm text-body">
-          <li>
-            <Link to="/" className="rounded hover:text-link hover:underline">
-              Home
-            </Link>
-          </li>
-          {familyName && (
-            <li className="flex min-w-0 items-center gap-1">
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
-              <span className="truncate">{familyName}</span>
-            </li>
-          )}
-          <li className="flex min-w-0 items-center gap-1">
-            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted" />
-            <span className="truncate font-medium text-strong" aria-current="page">
-              {profile?.fullName ?? 'Profile'}
-            </span>
-          </li>
-        </ol>
-      </nav>
       <ErrorNote message={error} />
       {!profile && !error && <Loading />}
       {profile && (
@@ -175,14 +154,14 @@ function ProfileHeader({ profile, familyName, section }: { profile: Profile; fam
   const access = ACCESS_BADGE[profile.accessLevel]
 
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-dialog border border-line bg-care-panel p-4 sm:p-5">
+    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-line bg-surface p-4 sm:p-5">
       <Avatar
         name={profile.fullName}
         photoUrl={profilePhotoUrl(profile)}
-        className="size-12 bg-clay-tint text-base font-semibold text-strong sm:size-16 sm:text-xl"
+        className="size-12 bg-primary-tint text-base font-bold text-link sm:size-14 sm:text-lg"
       />
       <div className="min-w-0 flex-1">
-        <h1 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-tight font-[560] tracking-[-0.045em] wrap-anywhere">{profile.fullName}</h1>
+        <h1 className="text-2xl leading-tight font-bold tracking-tight wrap-anywhere sm:text-[1.875rem]">{profile.fullName}</h1>
         {familyName && <p className="mt-0.5 text-sm wrap-anywhere text-body">{familyName}</p>}
         <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-body">
           <span className="tabular-nums">

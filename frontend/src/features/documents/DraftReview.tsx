@@ -128,7 +128,7 @@ export function DraftReview({ profileId, document, onClose }: Props) {
             )}
           </div>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <div className="self-start rounded-card bg-surface shadow-card p-4 lg:sticky lg:top-4">
+        <div className="self-start rounded-card border border-line bg-care-panel p-4 lg:sticky lg:top-20">
               <p className="mb-2 text-sm font-semibold text-strong">Original document</p>
               <p className="mb-3 text-xs break-all text-muted">{document.originalFilename}</p>
               <div className="flex flex-wrap gap-2">
@@ -199,7 +199,7 @@ function DraftItemCard({
     const approved = item.status === 'APPROVED'
     const Icon = approved ? CircleCheck : CircleX
     return (
-      <div className="flex items-start gap-3 rounded-card bg-surface shadow-card px-4 py-3 text-sm">
+            <div className="flex items-start gap-3 rounded-card border border-line bg-surface px-4 py-3 text-sm shadow-card">
         <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${approved ? 'text-success' : 'text-muted'}`} />
         <div className="min-w-0">
           <p className="font-medium break-words text-strong">

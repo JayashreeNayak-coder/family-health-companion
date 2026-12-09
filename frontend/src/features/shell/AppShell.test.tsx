@@ -31,6 +31,7 @@ describe('AppShell', () => {
   it('listsProfilesInTheSidebarAndMarksTheOpenOne', async () => {
     stubApi({
       'GET /auth/me': signedIn,
+      'GET /families?size=100': page([{ id: 'f1', name: 'Synthetic Family', role: 'MEMBER' }]),
       'GET /profiles?size=100': page([profile]),
       'GET /profiles/p1': { status: 200, body: profile },
     })
@@ -42,6 +43,9 @@ describe('AppShell', () => {
     expect(link).toHaveAttribute('aria-current', 'page')
     expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
     expect(await screen.findByRole('heading', { level: 1, name: 'Child Synthetic' })).toBeInTheDocument()
+    const breadcrumb = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
+    expect(await breadcrumb.findByRole('link', { name: 'Synthetic Family' })).toHaveAttribute('href', '/')
+    expect(breadcrumb.getByText('Child Synthetic')).toHaveAttribute('aria-current', 'page')
   })
 
   it('opensTheTabInTheAddressAndChangesTheAddressWithTheTab', async () => {

@@ -2,7 +2,7 @@ import { HeartPulse } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ApiError } from '../../api/client'
 import { CARD_GROUPS, readPublicEmergencyCard, type PublicCard } from '../../api/emergencyCard'
-import { Loading } from '../../components/Feedback'
+import { ErrorNote, Loading } from '../../components/Feedback'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
 
 /** The token is after "#", so it never reaches a server log when this page loads. */
@@ -61,19 +61,17 @@ export function PublicEmergencyCardPage() {
   return (
     <div className="min-h-screen bg-canvas px-4 py-8 sm:py-12">
       <main className="mx-auto w-full max-w-lg">
-        <div className="flex items-center gap-3">
+        <header className="flex items-center gap-3 rounded-t-dialog border border-line bg-care-panel p-4 sm:p-5">
           <span className="grid size-10 shrink-0 place-items-center rounded-card bg-danger text-on-danger">
             <HeartPulse aria-hidden="true" className="size-6" />
           </span>
           <h1 className="title-page">Emergency information</h1>
-        </div>
+        </header>
 
-        <div className="mt-6 rounded-dialog bg-surface p-6 shadow-card sm:p-8">
+        <div className="rounded-b-dialog border border-t-0 border-line bg-surface p-5 shadow-card sm:p-7">
           {state.status === 'loading' && <Loading lines={4} />}
           {state.status === 'failed' && (
-            <p role="alert" className="text-strong">
-              {state.message}
-            </p>
+            <ErrorNote message={state.message} />
           )}
           {state.status === 'ready' && <CardLines card={state.card} />}
         </div>

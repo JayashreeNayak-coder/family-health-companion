@@ -132,10 +132,10 @@ export function RecordSection({ profileId, canEdit, resource, renderItemExtras }
   const statusFields = resource.fields.filter((field) => field.type === 'select')
 
   return (
-    <section aria-labelledby={headingId} className="rounded-card bg-surface shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3 sm:px-6">
+    <section aria-labelledby={headingId} className="rounded-card border border-line bg-surface shadow-card">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-t-card border-b border-line bg-care-panel px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2.5">
-          <h2 id={headingId} className="text-lg font-semibold text-strong">
+          <h2 id={headingId} className="text-lg font-semibold tracking-tight text-strong">
             {resource.title}
           </h2>
           {items && items.length > 0 && (
@@ -144,7 +144,7 @@ export function RecordSection({ profileId, canEdit, resource, renderItemExtras }
         </div>
         {addButton}
       </div>
-      <div className="px-5 pb-5 sm:px-6">
+      <div className="px-4 pb-4 sm:px-5 sm:pb-5">
         {confirmDialog}
         <ErrorNote message={error} />
         {!items && !error && <Loading />}

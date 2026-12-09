@@ -44,8 +44,8 @@ export function LandingPage() {
       <main id="main" tabIndex={-1} className={container + ' flex-1 focus:outline-none'}>
         <section aria-labelledby="hero-title" className="grid items-center gap-7 border-b border-line py-8 md:grid-cols-2 md:gap-12 md:py-12">
           <div>
-            <h1 id="hero-title" className="font-display text-[clamp(2.5rem,6.5vw,5.25rem)] leading-[0.99] font-[570] tracking-[-0.05em]">
-              Family health, <em className="block text-link">in one place.</em>
+            <h1 id="hero-title" className="font-display text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02] font-extrabold tracking-[-0.06em]">
+              Family health, <span className="block text-link">in one place.</span>
             </h1>
             <p className="mt-4 max-w-sm text-base leading-relaxed text-body sm:mt-5 sm:text-lg">
               Keep track of doctor visits, medicines and lab reports for the people you care for.
@@ -65,7 +65,7 @@ export function LandingPage() {
         </section>
 
         <section id="features" aria-labelledby="features-title" className="py-6 md:py-8">
-          <h2 id="features-title" className="text-xl font-semibold tracking-tight sm:text-2xl">What you can manage</h2>
+          <h2 id="features-title" className="title-section">What you can manage</h2>
           <ul className="mt-3 grid gap-3 md:grid-cols-3">
             {benefits.map(({ icon: Icon, color, title, text }) => (
               <li key={title} className="flex gap-3 rounded-card border border-line bg-surface p-4">

@@ -1,52 +1,52 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens: "Evergreen and Linen" (Step 3 of the product redesign, DECISIONS.md D-039).
+ * Design tokens for the Family Health Companion interface.
  *
  * Components use semantic names (bg-surface, text-muted, border-control), never Tailwind's raw
  * palette (slate-*, red-*) or hex values. Each token has one job and a light and a dark value;
  * the dark values are below, under [data-theme='dark']. src/theme.ts and public/theme-init.js set
- * data-theme on <html>. Every text pair was checked against WCAG 2.2 AA in both themes.
+ * data-theme on <html>. Orange accents identify selected controls and decorative details.
  *
  * Health values never get status colour: success/warning/danger/info are for app states (saved,
  * needs review, failed), not for judging a record.
  */
 @theme {
   --font-sans: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
-  /* Page and section titles only, never data, forms, or badges. */
-  --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-display: var(--font-sans);
 
   /* Surfaces. Canvas is the page; surface sets a group apart; raised is quiet chrome and hover. */
-  --color-canvas: #faf7f2;
+  --color-canvas: #f2f7f5;
   --color-surface: #ffffff;
-  --color-raised: #f3eee6;
-  --color-skeleton: #ebe5db;
+  --color-raised: #eaf3f0;
+  --color-skeleton: #dcebe6;
 
   /* Lines. "line" divides content and may be faint; "control" outlines a field and is 3:1. */
-  --color-line: #e6dfd4;
-  --color-control: #808a84;
+  --color-line: #d9e6e2;
+  --color-control: #738c85;
 
   /* Text: titles and data, running text, metadata. */
-  --color-strong: #1d2622;
-  --color-body: #4d5a54;
-  --color-muted: #5e6a63;
+  --color-strong: #12352f;
+  --color-body: #405b55;
+  --color-muted: #506963;
 
-  /* Evergreen: actions, links, selection, focus. */
-  --color-primary: #1f5a4c;
-  --color-primary-hover: #174539;
+  /* Teal for actions, links, and focus. Warm orange for selected navigation. */
+  --color-primary: #006d63;
+  --color-primary-hover: #00564e;
   --color-on-primary: #ffffff;
-  --color-primary-tint: #e4efea;
-  --color-link: #1f5a4c;
+  --color-primary-tint: #dcefeb;
+  --color-link: #00665d;
+  --color-accent: #f38d39;
+  --color-accent-line: #a54e17;
+  --color-on-accent: #301805;
 
-  /* Brand only: illustration and brand moments. Sage never carries text; clay is never a status. */
-  --color-sage: #8aa89a;
-  --color-sage-tint: #dce7e0;
-  --color-clay: #c4673f;
-  --color-clay-tint: #f6e5dc;
-  --color-lavender-tint: #ece8f3;
-  --color-care-panel: #f0f2e7;
-  --color-sidebar-selection: #dbeedf;
-  --color-on-sidebar-selection: #194435;
+  /* Illustration, icon backgrounds, and grouped workspace surfaces. */
+  --color-sage: #75a99d;
+  --color-sage-tint: #d8ece7;
+  --color-clay: #ab4c12;
+  --color-clay-tint: #fcebdc;
+  --color-lavender-tint: #eaeaf5;
+  --color-care-panel: #e3f0ed;
 
   /* App states. */
   --color-success: #2a6e46;
@@ -60,33 +60,31 @@
   --color-info-bg: #e6eef6;
 
   /* Where information comes from (docs/06 section 8.3). Never used for anything else. */
-  --color-source-user-bg: #f3eee6;
-  --color-source-user-fg: #4d5a54;
+  --color-source-user-bg: #eaf3f0;
+  --color-source-user-fg: #405b55;
   --color-source-doc-bg: #e6eef6;
   --color-source-doc-fg: #2f6690;
   --color-source-ai-bg: #f0eaf5;
   --color-source-ai-fg: #6b4c8a;
 
   /* Toasts and tooltips: the reverse of the page. */
-  --color-inverse: #1d2622;
-  --color-on-inverse: #faf7f2;
-  --color-on-inverse-accent: #7cc4ae;
+  --color-inverse: #12352f;
+  --color-on-inverse: #f2f7f5;
+  --color-on-inverse-accent: #8de0ce;
 
   /* Backdrop behind dialogs and the phone menu. */
-  --color-scrim: rgb(29 38 34 / 0.42);
+  --color-scrim: rgb(13 46 40 / 0.46);
 
-  /* Navigation surface: deep evergreen in both themes until the shell redesign (Step 5). */
-  --color-sidebar: #17362f;
-  --color-sidebar-active: #22493f;
-  --color-sidebar-hover: #1e423a;
-  --color-sidebar-line: #2c5249;
-  --color-sidebar-text: #d7e5df;
+  --color-sidebar: #006b62;
+  --color-sidebar-hover: #00554e;
+  --color-sidebar-line: #408f85;
+  --color-sidebar-text: #e3f5f1;
   --color-sidebar-strong: #ffffff;
-  --color-sidebar-muted: #9dbab0;
+  --color-sidebar-muted: #c3e8e0;
 
   /* Depth: a soft shadow in light; in dark a faint top edge of light instead (see below). */
-  --shadow-card: 0 1px 2px rgb(29 38 34 / 0.06), 0 2px 8px rgb(29 38 34 / 0.04);
-  --shadow-pop: 0 12px 32px rgb(29 38 34 / 0.16), 0 2px 6px rgb(29 38 34 / 0.08);
+  --shadow-card: 0 1px 2px rgb(13 46 40 / 0.05);
+  --shadow-pop: 0 12px 32px rgb(13 46 40 / 0.16), 0 2px 6px rgb(13 46 40 / 0.08);
 
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
@@ -104,38 +102,37 @@
 }
 
 /*
- * Dark: a warm green-charcoal, not navy or black, and not an inversion of light. Surfaces get
- * lighter as they rise, the evergreen lifts so it stays readable, and accents are calmer.
+ * Dark theme: teal surfaces grow lighter as they rise, with brighter text and focus colors.
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-canvas: #141917;
-  --color-surface: #1c2220;
-  --color-raised: #232a27;
-  --color-skeleton: #2a322e;
+  --color-canvas: #101f1d;
+  --color-surface: #182a27;
+  --color-raised: #203632;
+  --color-skeleton: #2d4540;
 
-  --color-line: #2e3632;
-  --color-control: #6e7973;
+  --color-line: #304842;
+  --color-control: #728d86;
 
-  --color-strong: #ecefea;
-  --color-body: #b6bfb9;
-  --color-muted: #8e9993;
+  --color-strong: #edf8f4;
+  --color-body: #bdd2cc;
+  --color-muted: #a1b9b2;
 
-  --color-primary: #5fb39a;
-  --color-primary-hover: #7cc4ae;
-  --color-on-primary: #0e1a16;
-  --color-primary-tint: #1e332c;
-  --color-link: #6fbda5;
+  --color-primary: #6ad5c2;
+  --color-primary-hover: #90e4d6;
+  --color-on-primary: #0d2823;
+  --color-primary-tint: #22413a;
+  --color-link: #8be4d2;
+  --color-accent: #ffad68;
+  --color-accent-line: #f9a66a;
 
-  --color-sage: #7e9c8e;
-  --color-sage-tint: #24302b;
-  --color-clay: #e0916b;
-  --color-clay-tint: #3a2820;
+  --color-sage: #80b8ad;
+  --color-sage-tint: #24423b;
+  --color-clay: #ffac73;
+  --color-clay-tint: #422c21;
   --color-lavender-tint: #30283c;
-  --color-care-panel: #252e27;
-  --color-sidebar-selection: #274b3d;
-  --color-on-sidebar-selection: #effaf1;
+  --color-care-panel: #1c3631;
 
   --color-success: #6cc28e;
   --color-success-bg: #1d3226;
@@ -147,23 +144,22 @@
   --color-info: #85b5e0;
   --color-info-bg: #1d2a36;
 
-  --color-source-user-bg: #232a27;
-  --color-source-user-fg: #b6bfb9;
+  --color-source-user-bg: #203632;
+  --color-source-user-fg: #bdd2cc;
   --color-source-doc-bg: #1d2a36;
   --color-source-doc-fg: #85b5e0;
   --color-source-ai-bg: #2b2336;
   --color-source-ai-fg: #c2a6e0;
 
-  --color-inverse: #ecefea;
-  --color-on-inverse: #141917;
-  --color-on-inverse-accent: #1f5a4c;
+  --color-inverse: #edf8f4;
+  --color-on-inverse: #101f1d;
+  --color-on-inverse-accent: #00665d;
 
   --color-scrim: rgb(5 8 7 / 0.62);
 
-  --color-sidebar: #101614;
-  --color-sidebar-active: #1f2a26;
-  --color-sidebar-hover: #19211e;
-  --color-sidebar-line: #26302c;
+  --color-sidebar: #073e37;
+  --color-sidebar-hover: #0f5147;
+  --color-sidebar-line: #32665e;
 
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05);
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.05);
@@ -174,8 +170,8 @@
   font-family: var(--font-display);
   font-size: 1.875rem;
   line-height: 1.25;
-  font-weight: 450;
-  letter-spacing: -0.01em;
+  font-weight: 730;
+  letter-spacing: -0.035em;
   color: var(--color-strong);
   text-wrap: balance;
 }
@@ -184,7 +180,8 @@
   font-family: var(--font-display);
   font-size: 1.375rem;
   line-height: 1.3;
-  font-weight: 450;
+  font-weight: 680;
+  letter-spacing: -0.025em;
   color: var(--color-strong);
   text-wrap: balance;
 }
@@ -199,7 +196,12 @@
   color: var(--color-muted);
 }
 
-/* Sidebar areas stay dark in both themes, so their focus ring uses light text, not evergreen. */
+@utility page-intro {
+  border-inline-start: 3px solid var(--color-sage);
+  padding-inline-start: 1rem;
+}
+
+/* Sidebar focus rings use a light color against teal. */
 @utility on-sidebar {
   --focus-color: var(--color-sidebar-text);
 }
@@ -208,8 +210,8 @@
   background-color: var(--color-sidebar);
   background-image: repeating-radial-gradient(
     circle at 100% 100%,
-    transparent 0 31px,
-    rgb(244 255 233 / 0.14) 32px 33px
+    transparent 0 33px,
+    rgb(227 245 241 / 0.15) 34px 35px
   );
 }
 

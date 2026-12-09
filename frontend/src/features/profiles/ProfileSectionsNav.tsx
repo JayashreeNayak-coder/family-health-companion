@@ -57,7 +57,7 @@ export function ProfileSectionsNav({
               to={profilePath(profileId, tab.id)}
               aria-current={tab.id === current ? 'page' : undefined}
               className={'inline-flex min-h-11 items-center rounded-t-control border-b-2 px-1.5 text-xs font-semibold hover:bg-raised sm:px-2 sm:text-sm ' +
-                (tab.id === current ? 'border-primary text-link' : 'border-transparent text-body')}
+                (tab.id === current ? 'border-accent-line text-link' : 'border-transparent text-body')}
             >
               {tab.label}
             </Link>
@@ -73,7 +73,7 @@ export function ProfileSectionsNav({
             aria-controls={open ? menuId : undefined}
             onClick={() => setOpen((value) => !value)}
             className={'inline-flex min-h-11 items-center gap-1 rounded-t-control border-b-2 px-1.5 text-xs font-semibold hover:bg-raised sm:px-2 sm:text-sm ' +
-              (!primarySections.includes(current) ? 'border-primary text-link' : wideSections.includes(current) ? 'border-primary text-link md:border-transparent md:text-body' : 'border-transparent text-body')}
+              (!primarySections.includes(current) ? 'border-accent-line text-link' : wideSections.includes(current) ? 'border-accent-line text-link md:border-transparent md:text-body' : 'border-transparent text-body')}
           >
             More
             {!primarySections.includes(current) && currentLabel && <span className="sr-only">, current section {currentLabel}</span>}
@@ -89,7 +89,7 @@ export function ProfileSectionsNav({
                     aria-current={tab.id === current ? 'page' : undefined}
                     onClick={chooseSection}
                     className={'flex min-h-11 items-center rounded-control px-2.5 py-1.5 text-sm font-medium ' +
-                      (tab.id === current ? 'bg-primary-tint text-link' : 'text-body hover:bg-raised hover:text-strong')}
+                      (tab.id === current ? 'bg-clay-tint text-strong' : 'text-body hover:bg-raised hover:text-strong')}
                   >
                     {tab.label}
                   </Link>

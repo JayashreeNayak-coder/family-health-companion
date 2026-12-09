@@ -58,8 +58,8 @@ export function FamilySection({ summary, profiles, onChanged }: Props) {
   const members = family ? (family.members.length === 1 ? '1 member' : `${family.members.length} members`) : null
 
   return (
-    <section aria-labelledby={headingId} className="rounded-dialog border border-line bg-surface">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-dialog border-b border-line bg-care-panel px-4 py-3 sm:px-5">
+    <section aria-labelledby={headingId} className="space-y-4 rounded-dialog border border-line bg-care-panel p-4 sm:p-5">
+      <header className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Avatar
             name={summary.name}
@@ -67,21 +67,26 @@ export function FamilySection({ summary, profiles, onChanged }: Props) {
             className="size-11 bg-sage-tint text-sm font-semibold text-link"
           />
           <div className="min-w-0">
-            <h2 id={headingId} className="text-xl font-semibold tracking-tight wrap-anywhere">{summary.name}</h2>
+            <h2 id={headingId} className="title-section wrap-anywhere">{summary.name}</h2>
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-body sm:text-sm">
               <span className="tabular-nums">{people}{members && ' · ' + members}</span>
               <Badge tone={isManager ? 'brand' : 'neutral'}>You are a {roleLabel(summary.role).toLowerCase()}</Badge>
             </p>
           </div>
         </div>
-        {isManager && (
-          <Button variant="ghost" className="min-h-10 text-link" icon={Settings} onClick={() => setDialog('manage')}>
-            Manage family
+        <div className="flex flex-wrap gap-2 max-sm:w-full">
+          {isManager && (
+            <Button size="md" icon={Settings} onClick={() => setDialog('manage')}>
+              Manage family
+            </Button>
+          )}
+          <Button variant="primary" size="md" icon={UserPlus} onClick={() => setDialog('profile')}>
+            Add a person
           </Button>
-        )}
+        </div>
       </header>
 
-      <div className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-4">
         {profiles.length === 0 ? (
           <EmptyState icon={Users} title="No profiles in this family that you can see">
             Use "Add a person" for yourself or someone you look after. Only profiles you have been given access to appear here.
@@ -95,16 +100,6 @@ export function FamilySection({ summary, profiles, onChanged }: Props) {
             ))}
           </ul>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="primary" size="md" icon={UserPlus} onClick={() => setDialog('profile')}>
-            Add a person
-          </Button>
-          {isManager && (
-            <Button variant="ghost" size="md" icon={Mail} onClick={() => setDialog('invite')}>
-              Invite someone
-            </Button>
-          )}
-        </div>
         <div className="min-w-0">
           <ErrorNote message={error} />
           {!family && !error && (
@@ -140,6 +135,11 @@ export function FamilySection({ summary, profiles, onChanged }: Props) {
             </details>
           )}
         </div>
+        {isManager && (
+          <Button variant="ghost" size="md" icon={Mail} onClick={() => setDialog('invite')}>
+            Invite someone
+          </Button>
+        )}
       </div>
 
       <Dialog open={dialog === 'profile'} title={`Add a person to ${summary.name}`} onClose={() => setDialog(null)}>
